@@ -15,6 +15,8 @@ export const isThemeScheme = (v: unknown): v is ThemeScheme => v === 'system' ||
 /** 7차: 화면 스타일(필드 없음·손상값 = 기본 C) */
 export function styleOf(s: Pick<AppSettings, 'style'> | undefined | null): ThemeStyle {
   const v = s?.style;
+  // 12. 20.: 스타일을 두 가지(C 산뜻한·A 편안한)로 줄임. 예전 B(공방 노래책)는 편안한 화면으로
+  if (v === 'B') return 'A';
   return isThemeStyle(v) ? v : DEFAULT_STYLE;
 }
 /** 7차: 밝기(필드 없음·손상값 = 시스템 따름) */

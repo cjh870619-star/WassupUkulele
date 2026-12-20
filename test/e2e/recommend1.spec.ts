@@ -42,6 +42,7 @@ test('기록 파일: 저장한 파일을 지운 뒤 불러오면 기록이 돌�
   await page.reload();
   await ready(page);
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-data').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('backup-export').click()]);
   // 파일 이름은 단위 시험(backupFileName). 시험 브라우저는 blob 내려받기 이름을 'download'로 줌
   const path = await dl.path();
@@ -60,6 +61,7 @@ test('기록 파일: 저장한 파일을 지운 뒤 불러오면 기록이 돌�
   await expect(page.getByTestId('lib-today')).toContainText('오늘 7/15분');
   // 잘못된 파일
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-data').click();
   await page.getByTestId('backup-file').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await expect(page.getByTestId('backup-msg')).toContainText('이 앱의 기록 파일이 아닙니다');
 });

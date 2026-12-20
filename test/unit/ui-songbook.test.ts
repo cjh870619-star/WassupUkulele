@@ -170,7 +170,7 @@ describe('곡 화면: 곡 출처·저작권 한 줄 + 펼치면 상세', () => {
 });
 
 describe('설정 화면: 개인 가져오기 토글', () => {
-  const base = { onSettings: noop, storeKind: 'indexeddb' as const, persist: null, calibration: undefined, calibrationCount: 0, onClearAll: anoop, onCalibrate: noop, onClearCalibrations: anoop, onRecordMode: noop, onLicenses: noop };
+  const base = { onSettings: noop, storeKind: 'indexeddb' as const, persist: null, calibration: undefined, calibrationCount: 0, onClearAll: anoop, onCalibrate: noop, onClearCalibrations: anoop, onRecordMode: noop, onLicenses: noop, page: 'import' as const };
   it('기본 꺼짐 + 한 줄 설명', () => {
     const d = doc(h(SettingsScreen, { ...base, settings: STD }));
     const t = d.querySelector('[data-testid="set-personal-import"]')!;
@@ -184,6 +184,26 @@ describe('설정 화면: 개인 가져오기 토글', () => {
     const d = doc(h(SettingsScreen, { ...base, settings: { ...STD, personalImport: true }, onRetryImport: noop }));
     expect(d.querySelector('[data-testid="set-personal-import"]')!.getAttribute('aria-checked')).toBe('true');
     expect(d.querySelector('[data-testid="retry-import"]')!.textContent).toContain('다시 가져오기');
+  });
+});
+
+describe('설정 첫 화면(12. 20.): 목록만, 항목은 하위 화면', () => {
+  const base = { onSettings: noop, storeKind: 'indexeddb' as const, persist: null, calibration: undefined, calibrationCount: 0, onClearAll: anoop, onCalibrate: noop, onClearCalibrations: anoop, onRecordMode: noop, onLicenses: noop };
+  it('목록 7개(지금 값 요약 포함), 세부 조절은 보이지 않음', () => {
+    const d = doc(h(SettingsScreen, { ...base, settings: { ...STD, tuning: 'lowG', hand: 'left', style: 'A' } }));
+    const rows = [...d.querySelectorAll('[data-testid^="set-nav-"]')];
+    expect(rows.map((r) => r.querySelector('.set-nav-t')!.textContent)).toEqual(['화면과 글자', '내 악기', '마이크 맞추기', '곡 가져오기', '기록 옮기기와 지우기', '도움말과 의견', '앱 정보와 이용 통계']);
+    expect(d.querySelector('[data-testid="set-nav-display"]')!.textContent).toContain('편안한 화면');
+    expect(d.querySelector('[data-testid="set-nav-instrument"]')!.textContent).toContain('로우 G · 왼손');
+    expect(d.querySelector('[data-testid="set-nav-mic"]')!.textContent).toContain('맞추기 전');
+    for (const id of ['set-tuning', 'set-style', 'calib-group', 'clear-all', 'set-personal-import']) expect(d.querySelector(`[data-testid="${id}"]`)).toBeNull();
+  });
+  it('마이크 맞추기 화면: 무엇인지 쉬운 말 설명이 단추보다 먼저', () => {
+    const d = doc(h(SettingsScreen, { ...base, settings: STD, page: 'mic' }));
+    const ex = d.querySelector('[data-testid="calib-explain"]')!;
+    expect(ex.textContent).toContain('안 해도 연습은 할 수 있습니다');
+    expect(ex.compareDocumentPosition(d.querySelector('[data-testid="calib-open"]')!) & 4).toBeTruthy();
+    expect(d.querySelector('h1')!.textContent).toBe('마이크 맞추기');
   });
 });
 

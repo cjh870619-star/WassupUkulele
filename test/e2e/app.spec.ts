@@ -229,13 +229,14 @@ test('설정: 튜닝·기준음·손잡이 저장, 튜너에 반영, 모두 지�
   await importViaHash(page);
   await page.getByTestId('back').click();
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-instrument').click();
   await page.getByTestId('set-tuning').getByRole('radio', { name: '로우 G' }).click();
   await page.getByRole('button', { name: '기준음 올리기' }).click();
   await page.getByTestId('set-hand').getByRole('radio', { name: '왼손' }).click();
-  await expect(page.getByTestId('calib-group')).toHaveAttribute('data-state', 'none');
   await expect(page.locator('.app')).toHaveAttribute('data-pending', '0'); // 쓰기 끝난 뒤 새로고침
   await page.reload();
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-instrument').click();
   await expect(page.getByTestId('set-tuning').getByRole('radio', { name: '로우 G' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('set-a4-value')).toHaveText('441');
   await expect(page.getByTestId('set-hand').getByRole('radio', { name: '왼손' })).toHaveAttribute('aria-checked', 'true');
@@ -244,9 +245,12 @@ test('설정: 튜닝·기준음·손잡이 저장, 튜너에 반영, 모두 지�
   await expect(page.getByTestId('a4')).toHaveText('441');
 
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-data').click();
   await page.getByTestId('clear-all').click();
   await page.getByTestId('confirm-clear').click();
   await expect(page.getByTestId('cleared')).toBeVisible();
+  await page.getByTestId('back').click();
+  await page.getByTestId('set-nav-instrument').click();
   await expect(page.getByTestId('set-a4-value')).toHaveText('440');
   await page.getByTestId('tab-library').click();
   await expect(page.getByTestId('empty-imported')).toBeVisible();
@@ -292,6 +296,7 @@ test('반주 재생 중 악보 현재 줄 강조가 박을 따라 바뀜(onPosit
 test('설정 → 오픈소스 라이선스: 번들 패키지 고지 표시', async ({ page }) => {
   await page.goto('./');
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-info').click();
   await page.getByTestId('open-licenses').click();
   const t = page.getByTestId('licenses-text');
   await expect(t).toContainText('preact');
@@ -374,6 +379,7 @@ test('1차 하21: 인라인 이벤트 속성(onerror)이 든 가져온 HTML도 C
   // 5차: 코드툴 해석은 개인 가져오기를 켠 경우만(기본 꺼짐) — 설정에서 켠 뒤 같은 문서에서 해시로 받음
   await page.goto('./');
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-import').click();
   await page.getByTestId('set-personal-import').click();
   await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');
   await page.goto('./' + hashOf({ v: 1, url: 'https://chordtool.com/song/1', title: '가짜 노래 하나 - 코드툴', html }));

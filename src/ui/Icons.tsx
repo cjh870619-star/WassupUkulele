@@ -26,6 +26,10 @@ export function IconDefs() {
       <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></g></symbol>
       <symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></g></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></g></symbol>
+      {/* 12. 20. 설정 목록용: 화면과 글자(가), 내 악기(우쿨렐레), 앱 정보(i) */}
+      <symbol id="i-display" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M9 20.5h6M7.8 13.5l2.4-6 2.4 6M8.7 11.3h3"/><path d="M14.6 13.5V9.2M14.6 11.2h2"/></g></symbol>
+      <symbol id="i-uke" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M15 9l5-5M18.2 2.8l3 3"/><path d="M13.6 7.4a4 4 0 0 0-5.3.5 3.6 3.6 0 0 0-.7 1.1 3.4 3.4 0 0 1-2.3 2 3.7 3.7 0 0 0-1.6 6.2 3.7 3.7 0 0 0 6.2-1.6 3.4 3.4 0 0 1 2-2.3 3.6 3.6 0 0 0 1.1-.7 4 4 0 0 0 .6-5.2z"/><circle cx="10" cy="14" r="1.4"/></g></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v6"/></g><circle cx="12" cy="7.6" r="1.15" fill="currentColor"/></symbol>
       <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M5 12h14"/></g></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></g></symbol>

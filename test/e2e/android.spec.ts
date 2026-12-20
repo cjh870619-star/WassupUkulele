@@ -90,6 +90,7 @@ test.describe('갤럭시 크롬', () => {
     await ready(page);
     // D5: 악보 글자 크기 '아주 크게'
     await page.getByTestId('tab-settings').click();
+    await page.getByTestId('set-nav-display').click();
     await page.getByTestId('set-sheet-size').getByRole('radio', { name: '아주 크게' }).click();
     await settled(page);
     await shot(page, 'android-settings-sheet-size');

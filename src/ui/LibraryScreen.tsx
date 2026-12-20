@@ -140,39 +140,25 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       </header>
       <div class="body">
         {banner}
-        {/* 12. 19. 전 화면 점검: 연습 기록은 첫 줄 전체 폭(오늘 글 포함), 나머지는 2열 가로 칸 */}
-        {onHistory || onCatalog || onTips ? (
-          <nav class="lib-links" aria-label="바로가기">
-            {onHistory ? (
-              <button type="button" class="lib-link wide" data-testid="open-history" onClick={onHistory}>
-                <Icon id="i-wait" />
-                <span class="lib-link-t">연습 기록</span>
-                {todayText ? <span class="lib-today" data-testid="lib-today">{todayText}</span> : null}
-                <Icon id="i-chev" class="chev" />
-              </button>
-            ) : null}
-            {onCatalog ? (
-              <button type="button" class="lib-link" data-testid="open-catalog" onClick={onCatalog}>
-                <Icon id="i-down" /><span class="lib-link-t">곡 받기</span><Icon id="i-chev" class="chev" />
-              </button>
-            ) : null}
-            {onLessons ? (
-              <button type="button" class="lib-link" data-testid="open-lessons" onClick={onLessons}>
-                <Icon id="i-text" /><span class="lib-link-t">수업 묶음</span><Icon id="i-chev" class="chev" />
-              </button>
-            ) : null}
-            {onStages ? (
-              <button type="button" class="lib-link" data-testid="open-stages" onClick={onStages}>
-                <Icon id="i-mic" /><span class="lib-link-t">공연 일정</span><Icon id="i-chev" class="chev" />
-              </button>
-            ) : null}
-            {onTips ? (
-              <button type="button" class="lib-link" data-testid="open-tips" onClick={onTips}>
-                <Icon id="i-help" /><span class="lib-link-t">알아두기</span><Icon id="i-chev" class="chev" />
-              </button>
-            ) : null}
-          </nav>
+        {/* 12. 20. 대표 지적(바로가기 칸이 조잡): 연습 기록은 상태 카드 한 장, 나머지 넷은 한 줄 아이콘 바로가기(칸·꺾쇠 없음) */}
+        {onHistory ? (
+          <button type="button" class="lib-record" data-testid="open-history" onClick={onHistory}>
+            <span class="lib-record-ico" aria-hidden="true"><Icon id="i-wait" /></span>
+            <span class="lib-record-text">
+              <span class="lib-record-t">연습 기록</span>
+              {todayText ? <span class="lib-today" data-testid="lib-today">{todayText}</span> : <span class="lib-today">곡을 연습하면 여기에 쌓입니다</span>}
+            </span>
+            <Icon id="i-chev" class="chev" />
+          </button>
         ) : todayText ? <p class="lib-today" data-testid="lib-today">{todayText}</p> : null}
+        {onCatalog || onLessons || onStages || onTips ? (
+          <nav class="lib-quick" aria-label="바로가기">
+            {onCatalog ? <button type="button" class="lib-q" data-testid="open-catalog" onClick={onCatalog}><span class="lib-q-ico" aria-hidden="true"><Icon id="i-down" /></span><span class="lib-q-t">곡 받기</span></button> : null}
+            {onLessons ? <button type="button" class="lib-q" data-testid="open-lessons" onClick={onLessons}><span class="lib-q-ico" aria-hidden="true"><Icon id="i-text" /></span><span class="lib-q-t">수업 묶음</span></button> : null}
+            {onStages ? <button type="button" class="lib-q" data-testid="open-stages" onClick={onStages}><span class="lib-q-ico" aria-hidden="true"><Icon id="i-calendar" /></span><span class="lib-q-t">공연 일정</span></button> : null}
+            {onTips ? <button type="button" class="lib-q" data-testid="open-tips" onClick={onTips}><span class="lib-q-ico" aria-hidden="true"><Icon id="i-help" /></span><span class="lib-q-t">알아두기</span></button> : null}
+          </nav>
+        ) : null}
         <label class="search">
           <Icon id="i-search" />
           <input type="search" placeholder={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} aria-label={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} value={q} data-testid="search"

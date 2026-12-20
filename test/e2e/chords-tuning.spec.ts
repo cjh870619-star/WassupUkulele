@@ -16,6 +16,7 @@ test('설정 로우G · 악기 표준: G줄 안 울림 대신 튜닝 확인 안�
   await page.goto('./');
   await expect(page.locator('.app')).toHaveAttribute('data-ready', '1');
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-instrument').click();
   await page.getByTestId('set-tuning').getByRole('radio', { name: '로우 G' }).click();
   await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');
   await page.getByTestId('tab-chords').click();

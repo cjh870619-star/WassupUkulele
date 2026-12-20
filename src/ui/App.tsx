@@ -32,7 +32,7 @@ import { TipsScreen } from './TipsScreen.tsx';
 import { tipForPattern } from '../tips/tips-content.ts';
 import { LESSONS_KEY, decodeLesson, isLessonHash, lessonId, normalizeLessons, upsertLesson, type LessonSet } from '../lesson/lesson.ts';
 import { sheetSizeOf } from '../store/settings.ts';
-import { SettingsScreen } from './SettingsScreen.tsx';
+import { SettingsScreen, type SetPage } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
@@ -117,6 +117,8 @@ type Screen =
   | { kind: 'record' }
   | { kind: 'licenses' }
   | { kind: 'about' }
+  /** 12. 20. 설정 하위 화면 */
+  | { kind: 'setPage'; page: SetPage }
   /** D11 개인정보·이용 안내(back = 돌아갈 화면) */
   | { kind: 'privacy'; back: Screen; backLabel: string; backTab: Tab }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -743,6 +745,44 @@ export function App() {
   );
   /** 리텐션 1차 ⑦: 공연 준비곡으로 고를 수 있는 곡(기본곡 + 가져온 곡) */
   const stageSongs = [...builtin, ...imported].map((x) => ({ id: x.id, title: x.title }));
+  const settingsEl = (page: SetPage | null) => (
+          <SettingsScreen settings={settings} onSettings={changeSettings} storeKind={storeKind} persist={persist} calibration={calibration} calibrationCount={cals.length}
+            onCalibrate={() => setScreen({ kind: 'calib', back: page ? { kind: 'setPage', page } : { kind: 'tab' } })}
+            onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
+            onRecordMode={() => setScreen({ kind: 'record' })}
+            onLicenses={() => setScreen({ kind: 'licenses' })}
+            onAbout={() => setScreen({ kind: 'about' })}
+            onPrivacy={() => setScreen({ kind: 'privacy', back: page ? { kind: 'setPage', page } : { kind: 'tab' }, backLabel: page ? '앱 정보' : '설정', backTab: 'settings' })}
+            page={page} onPage={(p) => setScreen(p ? { kind: 'setPage', page: p } : { kind: 'tab' })}
+            analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
+            extra={ready ? <BackupSection prepare={prepareBackup} parse={(t) => parseBackup(t, RESTORE_CTX)} onRestore={importBackup} /> : undefined}
+            onReplayGuide={startGuide}
+            focusPersonal={focusPersonal}
+            onRetryImport={blocked ? () => {
+              const b = blocked;
+              setBlocked(null);
+              setFocusPersonal(false);
+              void runReceive(() => receivePayload(b.payload, b.channel, { personalImport: personalRef.current }));
+            } : undefined}
+            onClearAll={() => guard(async (st) => {
+              await st.clearAll();
+              setImported([]);
+              setKnown([]);
+              personalRef.current = false;
+              setBlocked(null);
+              setSettings(DEFAULT_SETTINGS);
+              setBuiltin(SOURCES.map((b) => builtinToSong(b)));
+              setCals([]);
+              setPersist(null);
+              // 6차: onboarding 저장값도 지워짐. 같은 실행 중에는 자동 시작하지 않음
+              setOnbRec(null);
+              setOffer(false);
+              // D9: 동의 기록도 지워짐 → 다시 고르기 전에는 보내지 않음(이번 실행에는 선택 화면을 다시 띄우지 않음)
+              setAnalytics({ ...UNSET });
+              setAnRec({ ...UNSET });
+              setConsentClosed(true);
+            })} />
+  );
   let body;
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
@@ -857,18 +897,21 @@ export function App() {
   } else if (screen.kind === 'privacy') {
     const cur = screen;
     body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { setTab(cur.backTab); setScreen(cur.back); }} />;
+  } else if (screen.kind === 'setPage') {
+    // 설정 하위 화면에서도 아래 탭 막대를 그대로 둔다(다른 탭으로 바로 이동)
+    body = <>{settingsEl(screen.page)}<TabBar tab="settings" onChange={(t) => { setTab(t); setFocusPersonal(false); setScreen({ kind: 'tab' }); }} /></>;
   } else if (screen.kind === 'about') {
-    body = <AboutScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
+    body = <AboutScreen onClose={() => { setTab('settings'); setScreen({ kind: 'setPage', page: 'info' }); }} />;
   } else if (screen.kind === 'licenses') {
-    body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
+    body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'setPage', page: 'info' }); }} />;
   } else if (screen.kind === 'record') {
-    body = <RecordScreen settings={settings} calibration={calibration} onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
+    body = <RecordScreen settings={settings} calibration={calibration} onClose={() => { setTab('settings'); setScreen({ kind: 'setPage', page: 'info' }); }} />;
   } else if (screen.kind === 'preview') {
     body = <ImportPreview result={screen.result} payload={screen.payload} duplicate={screen.dup} saving={screen.saving} error={screen.error} channel={screen.source}
       onCancel={closeImport} onSave={(e, m) => void saveImport(e, m)} />;
   } else if (screen.kind === 'fail') {
     body = <ImportFailScreen failure={screen.failure} onClose={closeImport}
-      onOpenSettings={() => { setFocusPersonal(true); setTab('settings'); setScreen({ kind: 'tab' }); }} />;
+      onOpenSettings={() => { setFocusPersonal(true); setTab('settings'); setScreen({ kind: 'setPage', page: 'import' }); }} />;
   } else if (screen.kind === 'paste') {
     body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} onNext={(t) => void runReceive(() => receiveFromPaste(t, { personalImport: personalRef.current }))} />;
   } else if (screen.kind === 'guide') {
@@ -907,43 +950,7 @@ export function App() {
             onDrill={openDrill ? () => openDrill({ kind: 'tab' }) : undefined}
             onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '코드' })} />
         ) : null}
-        {tab === 'settings' ? (
-          <SettingsScreen settings={settings} onSettings={changeSettings} storeKind={storeKind} persist={persist} calibration={calibration} calibrationCount={cals.length}
-            onCalibrate={() => setScreen({ kind: 'calib', back: { kind: 'tab' } })}
-            onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
-            onRecordMode={() => setScreen({ kind: 'record' })}
-            onLicenses={() => setScreen({ kind: 'licenses' })}
-            onAbout={() => setScreen({ kind: 'about' })}
-            onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정', backTab: 'settings' })}
-            analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
-            extra={ready ? <BackupSection prepare={prepareBackup} parse={(t) => parseBackup(t, RESTORE_CTX)} onRestore={importBackup} /> : undefined}
-            onReplayGuide={startGuide}
-            focusPersonal={focusPersonal}
-            onRetryImport={blocked ? () => {
-              const b = blocked;
-              setBlocked(null);
-              setFocusPersonal(false);
-              void runReceive(() => receivePayload(b.payload, b.channel, { personalImport: personalRef.current }));
-            } : undefined}
-            onClearAll={() => guard(async (st) => {
-              await st.clearAll();
-              setImported([]);
-              setKnown([]);
-              personalRef.current = false;
-              setBlocked(null);
-              setSettings(DEFAULT_SETTINGS);
-              setBuiltin(SOURCES.map((b) => builtinToSong(b)));
-              setCals([]);
-              setPersist(null);
-              // 6차: onboarding 저장값도 지워짐. 같은 실행 중에는 자동 시작하지 않음
-              setOnbRec(null);
-              setOffer(false);
-              // D9: 동의 기록도 지워짐 → 다시 고르기 전에는 보내지 않음(이번 실행에는 선택 화면을 다시 띄우지 않음)
-              setAnalytics({ ...UNSET });
-              setAnRec({ ...UNSET });
-              setConsentClosed(true);
-            })} />
-        ) : null}
+        {tab === 'settings' ? settingsEl(null) : null}
         {showConsent ? (
           <AnalyticsConsent onChoose={chooseStats} onClose={() => setConsentClosed(true)}
             onMore={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '돌아가기', backTab: tab })} />

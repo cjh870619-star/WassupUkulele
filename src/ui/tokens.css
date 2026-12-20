@@ -80,6 +80,16 @@
 
 /* ===================== A 모노 계측 ===================== */
 :root[data-style="A"] {
+  /* 12. 20. '편안한 화면'(어르신용): 글자 한 단계 크게, 보조 글자 더 진하게, 단추 더 크게 */
+  --fs-caption: 17px;
+  --fs-small: 18px;
+  --fs-body: 20px;
+  --fs-lyric: 24px;
+  --fs-chord: 22px;
+  --fs-title: 24px;
+  --fs-h1: 32px;
+  --hit: 52px;
+  --hit-l: 60px;
   /* 모양·글꼴 */
   --font-ui: "UkeAcc", "UkeSansA", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
   --font-display: var(--font-ui);
@@ -93,7 +103,7 @@
   --fw-title: 600;
   --ls-h: -.035em;
   --ls-note: -.06em;
-  --ls-ui: -.01em;
+  --ls-ui: 0;  /* 12. 20. 편안한 화면: 한글 폭도 넓게 */
   --r-xs: 4px;
   --r-s: 10px;
   --r-m: 12px;
@@ -120,7 +130,7 @@
   --c-line: #E2E2DE;
   --c-line-strong: #86868C;
   --c-ink: #18181B;
-  --c-ink-2: #5C5C64;
+  --c-ink-2: #46464E;
   --c-ink-inv: #FFFFFF;
   --c-accent: #B8146F;
   --c-on-accent: #FFFFFF;
@@ -226,12 +236,12 @@
   --c-line: #2E2E34;
   --c-line-strong: #7A7A84;
   --c-ink: #F3F3F1;
-  --c-ink-2: #A9A9B2;
+  --c-ink-2: #C4C4CC;
   --c-ink-inv: #131316;
-  --c-accent: #FF5DBA;
+  --c-accent: #EE9BC9;  /* 12. 20. 편안한 화면: 차분한 분홍 */
   --c-on-accent: #1A0613;
-  --c-accent-soft: #3E1736;
-  --c-focus: #FF5DBA;
+  --c-accent-soft: #35242F;
+  --c-focus: #EE9BC9;
   --c-ok: #4FD394;
   --c-ok-soft: #12352A;
   --c-bad: #FF8B76;

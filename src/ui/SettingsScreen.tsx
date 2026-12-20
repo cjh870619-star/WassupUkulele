@@ -18,14 +18,31 @@ import type { AnalyticsChoice } from '../analytics/track.ts';
 import type { ComponentChildren } from 'preact';
 import { AnalyticsRow } from './AnalyticsConsent.tsx';
 
-/** 7차: 화면 스타일 선택지(순서 = 화살표 키 순서) */
+/**
+ * 화면 스타일 선택지(순서 = 화살표 키 순서). 12. 20. 대표 요청: 젊은 층용(지금 색) / 어르신용(무난·큰 글자) 두 가지로.
+ * 예전 '공방 노래책'(B)을 골랐던 사람은 styleOf가 편안한 화면(A)으로 보여 준다.
+ */
 export const STYLE_OPTIONS: { id: ThemeStyle; name: string; desc: string }[] = [
-  { id: 'A', name: '모노 계측', desc: '흰 여백과 가는 선, 정밀한 눈금' },
-  { id: 'B', name: '공방 노래책', desc: '종이와 나무 질감, 반원 바늘' },
-  { id: 'C', name: '무대 조명', desc: '어두운 무대 판과 LED 칸(기본)' },
+  { id: 'C', name: '산뜻한 화면', desc: '남색과 분홍, 또렷한 색(기본)' },
+  { id: 'A', name: '편안한 화면', desc: '더 큰 글자, 차분한 색' },
+];
+/** 12. 20. 대표 지적(설정이 너무 길다): 첫 화면은 목록, 항목마다 하위 화면 */
+export type SetPage = 'display' | 'instrument' | 'mic' | 'import' | 'data' | 'help' | 'info';
+export const SET_PAGES: { id: SetPage; title: string; icon: string }[] = [
+  { id: 'display', title: '화면과 글자', icon: 'i-display' },
+  { id: 'instrument', title: '내 악기', icon: 'i-uke' },
+  { id: 'mic', title: '마이크 맞추기', icon: 'i-mic' },
+  { id: 'import', title: '곡 가져오기', icon: 'i-import' },
+  { id: 'data', title: '기록 옮기기와 지우기', icon: 'i-wait' },
+  { id: 'help', title: '도움말과 의견', icon: 'i-help' },
+  { id: 'info', title: '앱 정보와 이용 통계', icon: 'i-info' },
+];
+const SET_GROUPS: { title: string; pages: SetPage[] }[] = [
+  { title: '쓰기', pages: ['display', 'instrument', 'mic', 'import'] },
+  { title: '기록과 정보', pages: ['data', 'help', 'info'] },
 ];
 const SCHEME_OPTIONS: { value: ThemeScheme; label: string }[] = [
-  { value: 'system', label: '시스템 따름' }, { value: 'light', label: '라이트' }, { value: 'dark', label: '다크' },
+  { value: 'system', label: '휴대폰 따라' }, { value: 'light', label: '밝게' }, { value: 'dark', label: '어둡게' },
 ];
 
 /** 스타일 카드 화살표 키: 오른쪽·아래 = 다음, 왼쪽·위 = 이전(끝에서 돌아감). 화살표가 아니면 null */
@@ -62,15 +79,15 @@ function StyleGroup({ settings, onSettings }: { settings: AppSettings; onSetting
           ))}
         </div>
       </div>
-      <div class="set-row"><span class="lbl">밝기</span></div>
+      <div class="set-row"><span class="lbl">밝은 화면·어두운 화면</span></div>
       <div class="set-pad">
-        <Seg label="밝기" value={schemeOf(settings)} testid="set-scheme" onChange={(v) => onSettings({ ...settings, scheme: v })} options={SCHEME_OPTIONS} />
+        <Seg label="밝은 화면·어두운 화면" value={schemeOf(settings)} testid="set-scheme" onChange={(v) => onSettings({ ...settings, scheme: v })} options={SCHEME_OPTIONS} />
       </div>
     </section>
   );
 }
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, onAbout, analytics, onAnalytics, extra }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, onAbout, analytics, onAnalytics, extra, page, onPage }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
@@ -89,6 +106,8 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   analytics?: AnalyticsChoice; onAnalytics?: (c: 'on' | 'off') => void;
   /** 추천안 1차: 연습 기록 옮기기 묶음 */
   extra?: ComponentChildren;
+  /** 12. 20.: 하위 화면(없으면 첫 목록) */
+  page?: SetPage | null; onPage?: (p: SetPage | null) => void;
 }) {
   const personalRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -103,10 +122,56 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   const taps = useRef<number[]>([]);
   const cs = calibState(calibration);
   const [cleared, setCleared] = useState(false);
+  const title = page ? SET_PAGES.find((x) => x.id === page)!.title : '설정';
+  const sheetLabel = SHEET_SIZES.find((x) => x.value === sheetSizeOf(settings))?.label ?? '보통';
+  const summary: Record<SetPage, string> = {
+    display: `${STYLE_OPTIONS.find((o) => o.id === styleOf(settings))?.name ?? ''} · 악보 글자 ${sheetLabel}`,
+    instrument: `${settings.tuning === 'lowG' ? '로우 G' : '표준(높은 G)'} · ${settings.hand === 'left' ? '왼손' : '오른손'}`,
+    mic: cs === 'ok' ? '맞춤' : cs === 'stale' ? '다시 맞추기 권장' : '맞추기 전',
+    import: personal ? '코드 사이트 악보 읽기 켜짐' : '코드 사이트 악보 읽기 꺼짐',
+    data: '기록 파일 저장·불러오기, 지우기',
+    help: '처음 안내, 의견 보내기',
+    info: `이용 통계 ${analytics === 'on' ? '보내는 중' : '보내지 않음'} · 버전 ${APP_VERSION}`,
+  };
   return (
-    <div class="screen" data-testid="settings-screen">
-      <header class="appbar"><h1>설정</h1></header>
+    <div class="screen" data-testid="settings-screen" data-page={page ?? 'main'}>
+      {page ? (
+        <header class="appbar">
+          <button type="button" class="btn ghost" data-testid="back" onClick={() => onPage?.(null)}><Icon id="i-back" />설정</button>
+          <h1 class="small">{title}</h1>
+          <span class="appbar-gap" />
+        </header>
+      ) : <header class="appbar"><h1>설정</h1></header>}
       <div class="body">
+        {!page ? SET_GROUPS.map((g) => (
+          <section class="set-group set-menu" key={g.title} aria-label={g.title}>
+            {g.pages.map((id) => {
+              const pg = SET_PAGES.find((x) => x.id === id)!;
+              return (
+                <button type="button" class="set-nav" key={id} data-testid={`set-nav-${id}`} onClick={() => onPage?.(id)}>
+                  <span class="set-nav-ico" aria-hidden="true"><Icon id={pg.icon} /></span>
+                  <span class="set-nav-text"><span class="set-nav-t">{pg.title}</span><small>{summary[id]}</small></span>
+                  <Icon id="i-chev" class="chev" />
+                </button>
+              );
+            })}
+          </section>
+        )) : null}
+        {page === 'display' ? (
+          <>
+            <StyleGroup settings={settings} onSettings={onSettings} />
+        {/* 무료판 D5: 악보 글자 크기(시니어용). 링크·공유로 받은 곡을 포함해 모든 곡 화면에 적용 */}
+        <section class="set-group" data-testid="sheet-size-group">
+          <div class="set-row"><span class="lbl">악보 글자 크기<small>곡 화면의 가사와 코드 글자를 키웁니다</small></span></div>
+          <div class="set-pad">
+            <Seg label="악보 글자 크기" value={sheetSizeOf(settings)} testid="set-sheet-size" onChange={(v) => onSettings({ ...settings, sheetSize: v })} options={SHEET_SIZES} />
+          </div>
+        </section>
+
+          </>
+        ) : null}
+        {page === 'instrument' ? (
+          <>
         <section class="set-group">
           <div class="set-row"><span class="lbl">튜닝</span></div>
           <div class="set-pad">
@@ -124,23 +189,22 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
           </div>
         </section>
 
-        <StyleGroup settings={settings} onSettings={onSettings} />
-
-        {/* 무료판 D5: 악보 글자 크기(시니어용). 링크·공유로 받은 곡을 포함해 모든 곡 화면에 적용 */}
-        <section class="set-group" data-testid="sheet-size-group">
-          <div class="set-row"><span class="lbl">악보 글자 크기<small>곡 화면의 가사와 코드 글자를 키웁니다</small></span></div>
-          <div class="set-pad">
-            <Seg label="악보 글자 크기" value={sheetSizeOf(settings)} testid="set-sheet-size" onChange={(v) => onSettings({ ...settings, sheetSize: v })} options={SHEET_SIZES} />
-          </div>
-        </section>
-
+            <p class="set-foot">튜닝은 튜너 화면 위쪽 단추로도 바꿀 수 있습니다.</p>
+          </>
+        ) : null}
+        {page === 'mic' ? (
         <section class="set-group" data-testid="calib-group" data-state={cs}>
-          <div class="set-row"><span class="lbl">기기 보정<small class="num">{calibration ? `${fmtDateTime(calibration.createdAt)}, 소리 지연 ${Math.round(calibration.latencyMs)}ms` : calibrationCount ? '이 튜닝의 보정 기록이 없습니다' : '연습 평가 전에 한 번 해 주세요(약 30초)'}</small></span>
-            {cs === 'ok' ? <span class="jd ok"><Icon id="i-ok" />보정됨</span> : cs === 'stale' ? <span class="jd unsure"><Icon id="i-unsure" />다시 보정 권장</span> : <span class="jd na"><Icon id="i-na" />보정 전</span>}</div>
-          <div class="set-row"><button type="button" class="btn block" data-testid="calib-open" onClick={onCalibrate}>{calibration ? '보정 다시 하기' : '보정하기'}</button></div>
-          <div class="set-row"><button type="button" class="btn danger block" data-testid="calib-clear" disabled={!calibrationCount} onClick={() => setConfirmCal(true)}>보정 기록 지우기</button></div>
+          <div class="set-row"><span class="lbl">마이크 맞추기<small class="num">{calibration ? `${fmtDateTime(calibration.createdAt)}, 소리 지연 ${Math.round(calibration.latencyMs)}ms` : calibrationCount ? '이 튜닝의 보정 기록이 없습니다' : '아직 맞추지 않았습니다'}</small></span>
+            {cs === 'ok' ? <span class="jd ok"><Icon id="i-ok" />맞춤</span> : cs === 'stale' ? <span class="jd unsure"><Icon id="i-unsure" />다시 맞추기 권장</span> : <span class="jd na"><Icon id="i-na" />맞추기 전</span>}</div>
+          <div class="set-pad set-explain">
+            <p class="set-help-note" data-testid="calib-explain">'연습' 화면은 마이크로 내 연주를 듣고 맞았는지 알려 줍니다. 휴대폰마다 마이크와 스피커가 달라서, 한 번 맞춰 두면 판정이 더 정확해집니다. 안 해도 연습은 할 수 있습니다.</p>
+          </div>
+          <div class="set-row"><button type="button" class="btn block" data-testid="calib-open" onClick={onCalibrate}>{calibration ? '다시 맞추기' : '마이크 맞추기(약 30초)'}</button></div>
+          {calibrationCount ? <div class="set-row"><button type="button" class="btn danger block" data-testid="calib-clear" onClick={() => setConfirmCal(true)}>맞춘 기록 지우기</button></div> : null}
         </section>
 
+        ) : null}
+        {page === 'import' ? (
         <section class="set-group sb-personal" data-testid="personal-group">
           <div class="set-row">
             <button type="button" class="toggle-row" role="switch" aria-checked={personal} data-testid="set-personal-import" ref={personalRef}
@@ -160,6 +224,24 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
           </div>
         </section>
 
+        ) : null}
+        {page === 'data' ? (
+          <>
+            {extra}
+        <section class="set-group">
+          <div class="set-row"><span class="lbl">저장 위치<small data-testid="storage-note">
+            {storeKind === 'memory'
+              ? '이 브라우저에서는 저장되지 않습니다. 앱을 닫으면 가져온 곡이 사라집니다.'
+              : persist === 'denied'
+                ? `곡과 연습 기록은 이 기기에만 저장됩니다. ${currentPlatform().os === 'ios' ? '아이폰' : '휴대폰'} 공간이 부족하면 지울 수 있습니다.`
+                : '곡과 연습 기록은 이 기기에만 저장됩니다.'}
+          </small></span></div>
+          <div class="set-row"><button type="button" class="btn danger block" data-testid="clear-all" onClick={() => setConfirm(true)}>저장 데이터 모두 지우기</button></div>
+          {cleared ? <div class="set-pad"><Banner kind="ok" title="모두 지웠습니다" testid="cleared">가져온 곡, 연습 기록, 보정, 설정을 지웠습니다.</Banner></div> : null}
+        </section>
+          </>
+        ) : null}
+        {page === 'help' ? (
         <section class="set-group" data-testid="help-group">
           <div class="set-row"><span class="lbl">도움말</span></div>
           {onReplayGuide ? <div class="set-row"><button type="button" class="btn block" data-testid="ob-replay" onClick={onReplayGuide}>처음 안내 다시 보기</button></div> : null}
@@ -172,25 +254,19 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
           </div>
         </section>
 
-        {extra}
-        {analytics && onAnalytics ? <AnalyticsRow choice={analytics} onChoose={onAnalytics} onMore={() => onPrivacy?.()} /> : null}
-
-        <section class="set-group">
-          <div class="set-row"><span class="lbl">저장 위치<small data-testid="storage-note">
-            {storeKind === 'memory'
-              ? '이 브라우저에서는 저장되지 않습니다. 앱을 닫으면 가져온 곡이 사라집니다.'
-              : persist === 'denied'
-                ? `곡과 연습 기록은 이 기기에만 저장됩니다. ${currentPlatform().os === 'ios' ? '아이폰' : '휴대폰'} 공간이 부족하면 지울 수 있습니다.`
-                : '곡과 연습 기록은 이 기기에만 저장됩니다.'}
-          </small></span></div>
-          <div class="set-row"><button type="button" class="btn danger block" data-testid="clear-all" onClick={() => setConfirm(true)}>저장 데이터 모두 지우기</button></div>
+        ) : null}
+        {page === 'info' ? (
+          <>
+            <section class="set-group">
           {onAbout ? <div class="set-row"><button type="button" class="btn block" data-testid="open-about" onClick={onAbout}>이 앱에 대해</button></div> : null}
           {onPrivacy ? <div class="set-row"><button type="button" class="btn block" data-testid="open-privacy" onClick={onPrivacy}>개인정보·이용 안내</button></div> : null}
           <div class="set-row"><button type="button" class="btn block" data-testid="open-licenses" onClick={onLicenses}>오픈소스 라이선스</button></div>
           <div class="set-row"><button type="button" class="btn ghost block num" data-testid="version" aria-label={`버전 ${APP_VERSION}`}
             onClick={() => { const now = Date.now(); taps.current = [...taps.current.filter((t) => now - t < 3000), now]; if (taps.current.length >= 7) { taps.current = []; onRecordMode(); } }}>버전 {APP_VERSION}</button></div>
-          {cleared ? <div class="set-pad"><Banner kind="ok" title="모두 지웠습니다" testid="cleared">가져온 곡, 연습 기록, 보정, 설정을 지웠습니다.</Banner></div> : null}
-        </section>
+            </section>
+            {analytics && onAnalytics ? <AnalyticsRow choice={analytics} onChoose={onAnalytics} onMore={() => onPrivacy?.()} /> : null}
+          </>
+        ) : null}
       </div>
       {confirmCal ? (
         <Dialog title="보정 기록 지우기" onClose={() => setConfirmCal(false)} testid="calib-clear-dialog">

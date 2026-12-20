@@ -131,6 +131,7 @@ test('건너뛰기: 아무 단계에서 끝내기 → skipped 저장·한 줄 �
 
   // 다시 보기: 설정 > 도움말 → 튜너 탭 1단계
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-help').click();
   await page.getByTestId('ob-replay').click();
   await expect(page.getByTestId('tuner-screen')).toBeVisible();
   await expect(bar).toHaveAttribute('data-step', '1');
