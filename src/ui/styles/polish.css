@@ -265,3 +265,7 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .install-fig .fig-hi { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 2.5; }
 .install-fig .fig-text { fill: var(--c-ink); font-size: 16px; font-weight: 600; font-family: inherit; }
 .install-note { margin: 12px 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+
+/* 12. 20. 대표 의견("라이브러리 위 남색이 너무 강하다"): 배우기 길 카드를 다른 카드와 같은 바탕으로 */
+.lp-card { --c-panel: var(--c-surface); --c-on-panel: var(--c-ink); --c-on-panel-2: var(--c-ink-2); --c-panel-line: var(--c-line); --c-p-accent: var(--c-accent); background: var(--c-surface); box-shadow: var(--card-edge, none); }
+.lp-card .lp-card-foot, .lp-card hr { border-color: var(--c-line); }
