@@ -45,11 +45,17 @@ describe('라이브러리 순서: 첫 화면에 곡이 보이게(진단 11)', ()
     const d = new JSDOM(`<body>${renderToString(h(LibraryScreen, { builtin: songs, imported: [], onOpen: noop, onImport: noop, onRename: anoop, onDelete: anoop }))}</body>`).window.document;
     expect(d.querySelector('[data-testid="empty-imported"]')).toBeTruthy();
   });
-  it('연습 기록은 한 줄 링크(아이콘·글자·화살표, 카드 아님)', () => {
-    const d = lib({ onHistory: noop });
+  it('12. 20.: 연습 기록은 상태 카드 한 장(기록이 없으면 안내 한 줄), 나머지는 아이콘 바로가기 한 줄', () => {
+    const d = lib({ onHistory: noop, onCatalog: noop, onTips: noop });
     const b = d.querySelector('[data-testid="open-history"]')!;
-    expect(b.textContent).toBe('연습 기록');
-    expect(b.classList.contains('lib-link')).toBe(true);
+    expect(b.classList.contains('lib-record')).toBe(true);
+    expect(b.querySelector('.lib-record-t')!.textContent).toBe('연습 기록');
+    expect(b.textContent).toContain('곡을 연습하면 여기에 쌓입니다');
+    expect(d.querySelector('[data-testid="lib-today"]')).toBeNull();
+    const q = d.querySelector('.lib-quick')!;
+    expect([...q.querySelectorAll('.lib-q-t')].map((x) => x.textContent)).toEqual(['곡 받기', '알아두기']);
+    const withText = lib({ onHistory: noop, todayText: '이번 주 2일 연습' });
+    expect(withText.querySelector('[data-testid="lib-today"]')!.textContent).toBe('이번 주 2일 연습');
   });
   it('분류 칩은 가로로 넘기는 한 줄(sb-cats-scroll)', () => {
     const d = lib();

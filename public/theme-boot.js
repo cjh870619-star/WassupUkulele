@@ -4,7 +4,8 @@
   var style = 'C', scheme = 'system';
   try {
     var o = JSON.parse(localStorage.getItem('uke.theme.v1') || 'null');
-    if (o && (o.style === 'A' || o.style === 'B' || o.style === 'C')) style = o.style;
+    if (o && (o.style === 'A' || o.style === 'C')) style = o.style;
+    if (o && o.style === 'B') style = 'A'; // 12. 20.: 공방 노래책은 편안한 화면으로
     if (o && (o.scheme === 'system' || o.scheme === 'light' || o.scheme === 'dark')) scheme = o.scheme;
   } catch (e) { /* 저장값 없음·손상·막힘 = 기본값 */ }
   var r = document.documentElement;

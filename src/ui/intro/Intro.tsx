@@ -44,7 +44,7 @@ export function Intro() {
   return (
     <div class={`intro${state === 'leaving' ? ' leaving' : ''}`} data-testid="intro" aria-hidden="true" onClick={() => setState('leaving')}>
       <div class="intro-stage">
-        <img class="intro-icon" src="./icon-v2.svg" alt="" width="112" height="112" />
+        <img class="intro-icon" src="./icon-v3.svg" alt="" width="112" height="112" />
         <div class="intro-strings" aria-hidden="true">
           {STRINGS.map((n, i) => (
             <span key={n} class="intro-string" style={{ '--i': i } as Record<string, number>}><i /><b>{n}</b></span>

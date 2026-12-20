@@ -29,6 +29,7 @@ test('설정 > 이 앱에 대해 화면을 열고 돌아온다', async ({ page }
   await skipOnboarding(page);
   await ready(page);
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-info').click();
   await page.getByTestId('open-about').click();
   await expect(page.getByTestId('about-screen')).toBeVisible();
   await expect(page.getByTestId('about-source')).toHaveAttribute('href', 'https://github.com/cjh870619-star/WassupUkulele');

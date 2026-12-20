@@ -29,6 +29,7 @@ test('처음 안내를 건너뛰면 선택 화면(미리 고른 쪽 없음) → 
   await page.waitForTimeout(300);
   await expect(dlg).toHaveCount(0);
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-info').click();
   await expect(page.getByTestId('analytics-state')).toHaveText('지금: 보내지 않음');
   expect(await beacons(page)).toEqual([]);
 });
@@ -66,6 +67,7 @@ test('보내기 → E1·E2 각 1건, 설정에서 보내지 않기로 바꾸면 
   await expect.poll(() => beacons(page)).toContain('song-open-original-hello-ukulele');
   await page.locator('.appbar .btn.ghost').first().click();
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-info').click();
   await expect(page.getByTestId('analytics-state')).toHaveText('지금: 보내는 중');
   await page.getByTestId('analytics-off').click();
   await expect(page.getByTestId('analytics-state')).toHaveText('지금: 보내지 않음');
@@ -87,6 +89,7 @@ test('개인정보·이용 안내: 설정 단추·선택 화면 자세히 보기
   await expect(page.getByTestId('consent-dialog')).toBeVisible();
   await page.getByTestId('consent-off').click();
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-info').click();
   await page.getByTestId('open-privacy').click();
   await expect(page.getByTestId('privacy-title')).toHaveText('Wassup Ukulele 개인정보·이용 안내');
   const appText = (await page.getByTestId('privacy-text').innerText()).replace(/\s+/g, ' ');

@@ -30,6 +30,7 @@ async function open(page: Page, opts: { lowG?: boolean } = {}) {
   await expect(page.locator('.app')).toHaveAttribute('data-ready', '1');
   if (opts.lowG) {
     await page.getByTestId('tab-settings').click();
+    await page.getByTestId('set-nav-instrument').click();
     await page.getByTestId('set-tuning').getByRole('radio', { name: '로우 G' }).click();
     await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');
   }

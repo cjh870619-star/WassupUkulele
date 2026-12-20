@@ -66,6 +66,7 @@ test('꺼짐(기본): 코드툴 페이로드 해시 → 안내 → 설정 열기
   await page.goto('./');
   await expect(page.locator('.app')).toHaveAttribute('data-ready', '1');
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-import').click();
   await expect(page.getByTestId('set-personal-import')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('retry-import')).toHaveCount(0);
   // 새 문서로 열기(시작 때 설정을 읽은 뒤 해시 해석)
@@ -109,6 +110,7 @@ test('단축어 안내: 꺼짐이면 코드 사이트 이름 없이 설정 안�
   expect(await page.getByTestId('shortcut-guide').innerText()).not.toMatch(/코드툴|chordtool|songChordSource/i);
   await page.getByRole('button', { name: '돌아가기' }).click();
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-import').click();
   await page.getByTestId('set-personal-import').click();
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-import').click();

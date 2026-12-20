@@ -154,6 +154,7 @@ test('검증 기록 모드: 버전 7번 → 지시 1개 수행 → JSON에 라�
   await seedCalibration(page);
   await page.reload();
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-info').click();
   for (let i = 0; i < 7; i++) await page.getByTestId('version').click();
   await expect(page.getByTestId('record-screen')).toBeVisible();
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: '다음 지시' }).first().click();

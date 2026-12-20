@@ -8,6 +8,7 @@ test('의견 보내기: 설정 화면을 열어도 외부 요청 0, 메일 링�
   const ext = watchExternal(page);
   await skipOnboarding(page);
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-help').click();
   const link = page.getByTestId('feedback-link');
   await link.scrollIntoViewIfNeeded();
   await expect(link).toBeVisible();

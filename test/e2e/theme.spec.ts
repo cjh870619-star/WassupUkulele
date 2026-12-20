@@ -43,6 +43,7 @@ test('기본 C·시스템 → 설정에서 A·다크로 바꾸면 즉시 반영,
 
   // 설정 → 화면 스타일 A: 새로 고침 없이 즉시
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-display').click();
   await expect(page.getByTestId('set-style-C')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('set-style-A').click();
   await expect(page.getByTestId('set-style-A')).toHaveAttribute('aria-checked', 'true');
@@ -50,7 +51,7 @@ test('기본 C·시스템 → 설정에서 A·다크로 바꾸면 즉시 반영,
   await expect.poll(() => bodyBg(page)).toBe('rgb(255, 255, 255)'); // A 라이트 #FFFFFF
 
   // 밝기 다크
-  await page.getByTestId('set-scheme').getByRole('radio', { name: '다크' }).click();
+  await page.getByTestId('set-scheme').getByRole('radio', { name: '어둡게' }).click();
   await expect.poll(() => rootAttr(page)).toEqual(['A', 'dark']);
   await expect.poll(() => bodyBg(page)).toBe('rgb(19, 19, 22)'); // A 다크 #131316 (시스템은 라이트)
 
@@ -61,8 +62,9 @@ test('기본 C·시스템 → 설정에서 A·다크로 바꾸면 즉시 반영,
   await expect.poll(() => rootAttr(page)).toEqual(['A', 'dark']);
   await expect.poll(() => bodyBg(page)).toBe('rgb(19, 19, 22)');
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-display').click();
   await expect(page.getByTestId('set-style-A')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('set-scheme').getByRole('radio', { name: '다크' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('set-scheme').getByRole('radio', { name: '어둡게' })).toHaveAttribute('aria-checked', 'true');
   await page.evaluate(() => document.fonts.ready);
   expect(fonts.some((f) => f.startsWith('A-'))).toBe(true); // A를 고른 뒤에야 A 글꼴
   expect(fonts.filter((f) => f.startsWith('B-'))).toEqual([]);
@@ -73,33 +75,39 @@ test('기본 C·시스템 → 설정에서 A·다크로 바꾸면 즉시 반영,
 test('스타일 카드 화살표 키: 선택이 옮겨지고 즉시 적용, 밝기 세그먼트도 화살표 키', async ({ page }) => {
   await skipGuide(page);
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-display').click();
   const c = page.getByTestId('set-style-C');
   await c.focus();
   await page.keyboard.press('ArrowRight'); // C → A(끝에서 돌아감)
   await expect(page.getByTestId('set-style-A')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByTestId('set-style-A')).toBeFocused();
   await expect.poll(() => rootAttr(page)).toEqual(['A', 'system']);
-  await page.keyboard.press('ArrowDown'); // A → B
-  await expect(page.getByTestId('set-style-B')).toHaveAttribute('aria-checked', 'true');
-  await expect.poll(async () => (await rootAttr(page))[0]).toBe('B');
-  await page.keyboard.press('ArrowLeft'); // B → A
+  await page.keyboard.press('ArrowDown'); // A → C(두 가지뿐, 12. 20.)
+  await expect(page.getByTestId('set-style-C')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(async () => (await rootAttr(page))[0]).toBe('C');
+  await page.keyboard.press('ArrowLeft'); // C → A
   await expect.poll(async () => (await rootAttr(page))[0]).toBe('A');
 
-  await page.getByTestId('set-scheme').getByRole('radio', { name: '시스템 따름' }).focus();
+  await page.getByTestId('set-scheme').getByRole('radio', { name: '휴대폰 따라' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('set-scheme').getByRole('radio', { name: '라이트' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('set-scheme').getByRole('radio', { name: '밝게' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => rootAttr(page)).toEqual(['A', 'light']);
 });
 
 test('저장 데이터 모두 지우기 → 기본 C·시스템으로 돌아감', async ({ page }) => {
   await skipGuide(page);
   await page.getByTestId('tab-settings').click();
-  await page.getByTestId('set-style-B').click();
-  await expect.poll(async () => (await rootAttr(page))[0]).toBe('B');
+  await page.getByTestId('set-nav-display').click();
+  await page.getByTestId('set-style-A').click();
+  await expect.poll(async () => (await rootAttr(page))[0]).toBe('A');
+  await page.getByTestId('back').click();
+  await page.getByTestId('set-nav-data').click();
   await page.getByTestId('clear-all').click();
   await page.getByTestId('confirm-clear').click();
   await expect(page.getByTestId('cleared')).toBeVisible();
   await expect.poll(() => rootAttr(page)).toEqual(['C', 'system']);
+  await page.getByTestId('back').click();
+  await page.getByTestId('set-nav-display').click();
   await expect(page.getByTestId('set-style-C')).toHaveAttribute('aria-checked', 'true');
 });
 
@@ -119,12 +127,13 @@ test('오프라인에서 아직 받지 않은 스타일로 바꿔도 화면은 �
   await context.setOffline(true);
   await page.reload(); await ready(page);
   await page.getByTestId('tab-settings').click();
-  await page.getByTestId('set-style-B').click();
-  await expect.poll(async () => (await rootAttr(page))[0]).toBe('B');
+  await page.getByTestId('set-nav-display').click();
+  await page.getByTestId('set-style-A').click();
+  await expect.poll(async () => (await rootAttr(page))[0]).toBe('A');
   await page.getByTestId('tab-chords').click();
   await expect(page.getByTestId('chords-screen')).toBeVisible();
   const fam = await page.evaluate(() => getComputedStyle(document.querySelector('.cn')!).fontFamily);
-  expect(fam).toContain('UkeFrauncesB'); // 지정은 B 글꼴, 받지 못하면 뒤의 시스템 글꼴로 그림(font-display: swap)
+  expect(fam).toContain('UkeSansA'); // 지정은 A 글꼴, 받지 못하면 뒤의 시스템 글꼴로 그림(font-display: swap)
   await context.setOffline(false);
 });
 

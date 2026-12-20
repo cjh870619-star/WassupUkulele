@@ -8,6 +8,7 @@ type Pg = import('@playwright/test').Page;
 async function toTapPhase(page: Pg, pref: 'auto' | 'tap' = 'auto') {
   await page.goto('./');
   await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-mic').click();
   await expect(page.getByTestId('calib-group')).toHaveAttribute('data-state', 'none');
   await page.getByTestId('calib-open').click();
   if (pref === 'tap') await page.getByTestId('latency-method').getByRole('radio', { name: '탭으로 재기' }).click();
@@ -131,6 +132,7 @@ for (const [a4, ok] of [[440, true], [445, false]] as const) {
     await page.goto('./');
     if (a4 !== 440) {
       await page.getByTestId('tab-settings').click();
+      await page.getByTestId('set-nav-instrument').click();
       for (let i = 0; i < a4 - 440; i++) await page.getByRole('button', { name: '기준음 올리기' }).click();
       await expect(page.getByTestId('set-a4-value')).toHaveText(String(a4));
     }

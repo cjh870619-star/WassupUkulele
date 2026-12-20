@@ -48,16 +48,6 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 /* 07: 하루 목표 칸 글자가 쪼개지지 않게 */
 .seg button { white-space: nowrap; }
 
-/* 02 라이브러리 바로가기: 연습 기록(오늘 글 포함)은 첫 줄 전체 폭, 나머지 네 칸은 2열 가로 칸(아이콘·한 줄 글자·꺾쇠) */
-.lib-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.lib-link { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 52px; padding: 8px 10px 8px 12px;
-  font-size: var(--fs-body); line-height: 1.3; text-align: left; }
-.lib-link .icon { width: 22px; height: 22px; flex: none; color: var(--c-ink-2); }
-.lib-link .icon.chev { display: block; width: 16px; height: 16px; margin-left: auto; color: var(--c-line-strong); }
-.lib-link-t { white-space: nowrap; }
-.lib-link.wide { grid-column: 1 / -1; min-height: 60px; }
-.lib-link-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lib-link .lib-today { margin: 0; font-size: var(--fs-small); font-weight: 400; line-height: 1.35; color: var(--c-ink-2); }
 /* 공연 카드: 이모지 대신 왼쪽 분홍 선 하나로 표시 */
 .stage-card[data-kind="next"] { position: relative; padding-left: 28px; }
 .stage-card[data-kind="next"]::before { content: ""; position: absolute; left: 12px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px; background: var(--c-accent); }
@@ -157,11 +147,6 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 /* 재검수 반영(12. 19.) ---------------------------------------------------- */
 /* 02 라이브러리: 첫 화면에 곡이 보이게 — 공연 카드 두 줄, 연습 기록 칸 한 줄(오늘 글은 오른쪽), 간격은 묶음 사이 16·묶음 안 8 두 값만 */
 [data-testid="library-screen"] > .body { gap: 12px; }
-.lib-links { gap: 8px; }
-.lib-link.wide { min-height: 52px; }
-.lib-link.wide .lib-today { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.lib-link.wide .lib-link-t { flex: none; }
-.lib-link.wide .icon.chev { margin-left: 0; }
 .stage-card { margin: 0; padding-top: 10px; padding-bottom: 10px; gap: 2px; }
 .stage-card-left { font-size: inherit; font-weight: inherit; }
 /* 배우기 길 카드 아래 줄: 좁은 폭에서도 겹치지 않게 */
@@ -197,7 +182,6 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .lp-card .lp-none { padding: 12px 16px; margin: 0; }
 .lp-card .lp-none .k { display: block; font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--c-p-accent); }
 :root[data-style="A"] .lp-card .lp-none .k { color: var(--c-accent); }
-.lib-link, .lib-link.wide { min-height: 48px; }
 [data-testid="library-screen"] .search input, [data-testid="library-screen"] .search { min-height: 48px; }
 .stage-card { padding-top: 8px; padding-bottom: 8px; }
 
@@ -219,3 +203,65 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 /* 12. 19. 공연 카드에 달력 칸이 생겨 왼쪽 강조 막대는 뺌(강조는 한 곳) */
 .stage-card.next { padding-left: 12px; gap: 12px; }
 .stage-card.next::before { content: none; }
+
+/* 12. 20. 대표 지적(라이브러리 바로가기가 조잡): 연습 기록 = 상태 카드 한 장, 바로가기 넷 = 아이콘 원 + 아래 글자(칸·꺾쇠 없음) */
+.lib-record { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px 10px 12px; border: 0; border-radius: var(--r-card);
+  background: var(--c-surface); box-shadow: var(--card-edge, none); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
+.lib-record-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--c-accent-soft); color: var(--c-accent); }
+.lib-record-ico .icon { width: 22px; height: 22px; }
+.lib-record-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.lib-record-t { font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: 1.3; }
+.lib-record .lib-today { margin: 0; font-size: var(--fs-small); font-weight: 400; line-height: 1.35; color: var(--c-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-record > .icon.chev { flex: none; width: 18px; height: 18px; color: var(--c-ink-2); }
+.lib-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.lib-q { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; padding: 6px 0 4px; border: 0; border-radius: var(--r-m); background: none;
+  color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-medium); line-height: 1.2; cursor: pointer; }
+.lib-q-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--c-surface); box-shadow: var(--card-edge, none); color: var(--c-ink); }
+.lib-q-ico .icon { width: 24px; height: 24px; }
+.lib-q-t { white-space: nowrap; word-break: keep-all; }
+.lib-q:active .lib-q-ico { background: var(--c-accent-soft); }
+.lib-record:focus-visible, .lib-q:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+/* 12. 20. 대표 지적(설정이 길다): 첫 화면은 목록(아이콘 · 이름 · 지금 값 · 꺾쇠), 누르면 하위 화면 */
+.set-menu { padding: 0; overflow: hidden; }
+.set-nav { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px 10px 14px; border: 0; border-bottom: 1px solid var(--c-line);
+  background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
+.set-nav:last-child { border-bottom: 0; }
+.set-nav-ico { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--c-accent-soft); color: var(--c-accent); }
+.set-nav-ico .icon { width: 20px; height: 20px; }
+.set-nav-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.set-nav-t { font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: 1.3; }
+.set-nav-text small { font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-nav > .icon.chev { flex: none; width: 18px; height: 18px; color: var(--c-ink-2); }
+.set-nav:active { background: var(--c-surface-2); }
+.set-nav:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -3px; }
+.set-foot { margin: 0 4px; font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.45; }
+.set-explain { padding-top: 2px; border-bottom: 1px solid var(--c-line); }
+.set-explain .set-help-note { margin: 0 0 12px; }
+
+/* 12. 20. 편안한 화면(A): 고정 글자 크기를 쓰던 곳도 한 단계 크게(시각검수 상 지적) */
+:root[data-style="A"] .row .t { font-size: 21px; }
+:root[data-style="A"] .tab { font-size: 15px; }
+:root[data-style="A"] .btn { font-size: var(--fs-body); }
+:root[data-style="A"] .known-hint, :root[data-style="A"] .date-face { font-size: 18px; }
+:root[data-style="A"] .lib-q { font-size: var(--fs-small); }
+:root[data-style="A"] .lib-q-ico { width: 52px; height: 52px; }
+
+/* 12. 20. 홈 화면에 앱 놓기 카드 */
+.install-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--card-edge, none); }
+.install-ico img { display: block; width: 44px; height: 44px; border-radius: 10px; }
+.install-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.install-text b { font-size: var(--fs-body); }
+.install-text > span { font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.45; }
+.install-acts { display: flex; gap: 8px; margin-top: 8px; }
+.install-acts .btn.primary { flex: 1; }
+.install-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.install-steps li { display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-body); line-height: 1.5; }
+.install-fig { width: 100%; height: auto; max-width: 320px; }
+.install-fig .fig-bar { fill: var(--c-surface-2); }
+.install-fig .fig-field { fill: var(--c-bg); }
+.install-fig .fig-line { fill: none; stroke: var(--c-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.install-fig .fig-ring { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 3; }
+.install-fig .fig-hi { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 2.5; }
+.install-fig .fig-text { fill: var(--c-ink); font-size: 16px; font-weight: 600; font-family: inherit; }
+.install-note { margin: 12px 0; font-size: var(--fs-small); color: var(--c-ink-2); }

@@ -61,7 +61,7 @@ export function keepBootTheme(s: AppSettings, boot: Theme): AppSettings {
 export function readMirror(kv: Pick<KV, 'getItem'> | undefined = safeLocalStorage()): Theme {
   let o: Record<string, unknown> = {};
   try { const raw = kv?.getItem(THEME_MIRROR_KEY); if (raw) o = JSON.parse(raw) ?? {}; } catch { /* 기본값 */ }
-  return { style: isThemeStyle(o.style) ? o.style : DEFAULT_STYLE, scheme: isThemeScheme(o.scheme) ? o.scheme : DEFAULT_SCHEME };
+  return { style: o.style === 'B' ? 'A' : isThemeStyle(o.style) ? o.style : DEFAULT_STYLE, scheme: isThemeScheme(o.scheme) ? o.scheme : DEFAULT_SCHEME };
 }
 
 function safeLocalStorage(): KV | undefined {

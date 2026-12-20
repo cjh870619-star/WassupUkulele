@@ -31,16 +31,18 @@ describe('화면 스타일 설정 기본값·정규화', () => {
     expect(s).toMatchObject({ tuning: 'lowG', a4: 442, hand: 'left' });
   });
   it('허용 값만 받아들이고 손상값은 기본값', () => {
-    for (const v of ['A', 'B', 'C'] as const) expect(styleOf(normalizeSettings({ style: v }))).toBe(v);
+    for (const v of ['A', 'C'] as const) expect(styleOf(normalizeSettings({ style: v }))).toBe(v);
+    // 12. 20.: 스타일 두 가지로 — 예전 B(공방 노래책)는 편안한 화면(A)으로 보임
+    expect(styleOf(normalizeSettings({ style: 'B' }))).toBe('A');
     for (const v of ['system', 'light', 'dark'] as const) expect(schemeOf(normalizeSettings({ scheme: v }))).toBe(v);
     for (const v of ['a', 'D', 1, null, {}]) expect(styleOf(normalizeSettings({ style: v }))).toBe('C');
     for (const v of ['Dark', 'auto', 0, null]) expect(schemeOf(normalizeSettings({ scheme: v }))).toBe('system');
   });
   it('저장 → 다시 읽기: 고른 값 유지', async () => {
     const store = createMemoryStore();
-    await saveAppSettings(store, { ...DEFAULT_SETTINGS, style: 'B', scheme: 'dark' });
+    await saveAppSettings(store, { ...DEFAULT_SETTINGS, style: 'A', scheme: 'dark' });
     const back = await loadAppSettings(store);
-    expect(styleOf(back)).toBe('B');
+    expect(styleOf(back)).toBe('A');
     expect(schemeOf(back)).toBe('dark');
   });
 });
@@ -101,32 +103,34 @@ describe('설정 화면 「화면 스타일」 묶음(정적 렌더)', async () 
   const { SettingsScreen, styleKeyTarget } = await import('../../src/ui/SettingsScreen.tsx');
   const render = (settings: Record<string, unknown>) => new JSDOM(`<body>${renderToString(h(SettingsScreen, {
     settings: { tuning: 'standard', a4: 440, hand: 'right', ...settings } as never, onSettings() {}, storeKind: 'indexeddb', persist: null,
-    calibration: undefined, calibrationCount: 0, onClearAll: async () => {}, onCalibrate() {}, onClearCalibrations: async () => {}, onRecordMode() {}, onLicenses() {},
+    calibration: undefined, calibrationCount: 0, onClearAll: async () => {}, onCalibrate() {}, onClearCalibrations: async () => {}, onRecordMode() {}, onLicenses() {}, page: 'display',
   }))}</body>`).window.document;
-  it('미리보기 카드 3장(라디오), 기본 C 선택, 선택된 카드만 탭 이동 대상', () => {
+  it('미리보기 카드 2장(라디오: 산뜻한·편안한), 기본 C 선택, 선택된 카드만 탭 이동 대상', () => {
     const d = render({});
     const group = d.querySelector('[data-testid="set-style"]')!;
     expect(group.getAttribute('role')).toBe('radiogroup');
     const cards = [...group.querySelectorAll('[role="radio"]')];
-    expect(cards.map((c) => c.getAttribute('data-testid'))).toEqual(['set-style-A', 'set-style-B', 'set-style-C']);
-    expect(cards.map((c) => c.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
-    expect(cards.map((c) => c.getAttribute('tabindex'))).toEqual(['-1', '-1', '0']);
+    expect(cards.map((c) => c.getAttribute('data-testid'))).toEqual(['set-style-C', 'set-style-A']);
+    expect(cards.map((c) => c.querySelector('b')!.textContent)).toEqual(['산뜻한 화면', '편안한 화면']);
+    expect(cards.map((c) => c.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    expect(cards.map((c) => c.getAttribute('tabindex'))).toEqual(['0', '-1']);
     for (const c of cards) expect(c.querySelector('svg[aria-hidden="true"]')).not.toBeNull(); // 작은 견본(장식)
   });
   it('밝기: 시스템 따름·라이트·다크, 저장값 반영', () => {
     const d = render({ style: 'B', scheme: 'dark' });
-    expect(d.querySelector('[data-testid="set-style-B"]')!.getAttribute('aria-checked')).toBe('true');
+    expect(d.querySelector('[data-testid="set-style-B"]')).toBeNull();
+    expect(d.querySelector('[data-testid="set-style-A"]')!.getAttribute('aria-checked')).toBe('true');
     const seg = d.querySelector('[data-testid="set-scheme"]')!;
-    expect([...seg.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['시스템 따름', '라이트', '다크']);
-    expect(seg.querySelector('[aria-checked="true"]')!.textContent).toBe('다크');
+    expect([...seg.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['휴대폰 따라', '밝게', '어둡게']);
+    expect(seg.querySelector('[aria-checked="true"]')!.textContent).toBe('어둡게');
   });
   it('화살표 키: 다음·이전으로 이동, 끝에서 돌아감, 다른 키는 무시', () => {
-    expect(styleKeyTarget('A', 'ArrowRight')).toBe('B');
-    expect(styleKeyTarget('A', 'ArrowDown')).toBe('B');
     expect(styleKeyTarget('C', 'ArrowRight')).toBe('A');
-    expect(styleKeyTarget('A', 'ArrowLeft')).toBe('C');
-    expect(styleKeyTarget('B', 'ArrowUp')).toBe('A');
-    expect(styleKeyTarget('B', 'Enter')).toBeNull();
+    expect(styleKeyTarget('C', 'ArrowDown')).toBe('A');
+    expect(styleKeyTarget('A', 'ArrowRight')).toBe('C');
+    expect(styleKeyTarget('C', 'ArrowLeft')).toBe('A');
+    expect(styleKeyTarget('A', 'ArrowUp')).toBe('C');
+    expect(styleKeyTarget('A', 'Enter')).toBeNull();
   });
 });
 
@@ -168,7 +172,8 @@ describe('상태 표시줄 색(theme-color)을 고른 스타일·밝기의 바�
     for (const s of ['A', 'B', 'C'] as const) for (const sc of ['system', 'light', 'dark'] as const) {
       const { metas, doc } = fakeMetas();
       runInNewContext(src, { document: { documentElement: fakeRoot(), querySelectorAll: doc.querySelectorAll }, localStorage: { getItem: () => JSON.stringify({ style: s, scheme: sc }) } });
-      const exp = sc === 'system' ? [THEME_BG[s].light, THEME_BG[s].dark] : [THEME_BG[s][sc], THEME_BG[s][sc]];
+      const b = THEME_BG[s === 'B' ? 'A' : s]; // 12. 20.: B 사본은 편안한 화면(A)으로
+      const exp = sc === 'system' ? [b.light, b.dark] : [b[sc], b[sc]];
       expect(metas.map((m) => m.a.get('content')), `${s}/${sc}`).toEqual(exp);
     }
   });
@@ -183,7 +188,7 @@ describe('저장소를 못 열 때 고른 스타일 사본을 지키기', async 
     expect(s).toMatchObject({ tuning: DEFAULT_SETTINGS.tuning, a4: DEFAULT_SETTINGS.a4 });
   });
   it('저장값에 스타일·밝기가 있으면 저장값 우선', () => {
-    const s = keepBootTheme({ ...DEFAULT_SETTINGS, style: 'B', scheme: 'light' }, { style: 'A', scheme: 'dark' });
-    expect([styleOf(s), schemeOf(s)]).toEqual(['B', 'light']);
+    const s = keepBootTheme({ ...DEFAULT_SETTINGS, style: 'C', scheme: 'light' }, { style: 'A', scheme: 'dark' });
+    expect([styleOf(s), schemeOf(s)]).toEqual(['C', 'light']);
   });
 });
