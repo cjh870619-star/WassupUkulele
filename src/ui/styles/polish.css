@@ -246,3 +246,22 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 :root[data-style="A"] .known-hint, :root[data-style="A"] .date-face { font-size: 18px; }
 :root[data-style="A"] .lib-q { font-size: var(--fs-small); }
 :root[data-style="A"] .lib-q-ico { width: 52px; height: 52px; }
+
+/* 12. 20. 홈 화면에 앱 놓기 카드 */
+.install-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--card-edge, none); }
+.install-ico img { display: block; width: 44px; height: 44px; border-radius: 10px; }
+.install-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.install-text b { font-size: var(--fs-body); }
+.install-text > span { font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.45; }
+.install-acts { display: flex; gap: 8px; margin-top: 8px; }
+.install-acts .btn.primary { flex: 1; }
+.install-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.install-steps li { display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-body); line-height: 1.5; }
+.install-fig { width: 100%; height: auto; max-width: 320px; }
+.install-fig .fig-bar { fill: var(--c-surface-2); }
+.install-fig .fig-field { fill: var(--c-bg); }
+.install-fig .fig-line { fill: none; stroke: var(--c-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.install-fig .fig-ring { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 3; }
+.install-fig .fig-hi { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 2.5; }
+.install-fig .fig-text { fill: var(--c-ink); font-size: 16px; font-weight: 600; font-family: inherit; }
+.install-note { margin: 12px 0; font-size: var(--fs-small); color: var(--c-ink-2); }

@@ -33,6 +33,7 @@ import { tipForPattern } from '../tips/tips-content.ts';
 import { LESSONS_KEY, decodeLesson, isLessonHash, lessonId, normalizeLessons, upsertLesson, type LessonSet } from '../lesson/lesson.ts';
 import { sheetSizeOf } from '../store/settings.ts';
 import { SettingsScreen, type SetPage } from './SettingsScreen.tsx';
+import { InstallCard, InstallRow } from './InstallCard.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
@@ -757,6 +758,7 @@ export function App() {
             analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
             extra={ready ? <BackupSection prepare={prepareBackup} parse={(t) => parseBackup(t, RESTORE_CTX)} onRestore={importBackup} /> : undefined}
             onReplayGuide={startGuide}
+            installRow={<InstallRow />}
             focusPersonal={focusPersonal}
             onRetryImport={blocked ? () => {
               const b = blocked;
@@ -929,7 +931,7 @@ export function App() {
         ) : null}
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
-            banner={<>{storeBanner}{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}<StageCard stages={stages} sessions={allSessions ?? []} songs={stageSongs} onOpen={() => setScreen({ kind: 'stage' })}
+            banner={<>{storeBanner}<InstallCard />{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}<StageCard stages={stages} sessions={allSessions ?? []} songs={stageSongs} onOpen={() => setScreen({ kind: 'stage' })}
               onSeenDone={(id) => saveStages(stages.map((x) => (x.id === id ? { ...x, doneSeen: true } : x)))} />{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onLessons={() => setScreen({ kind: 'lesson' })}

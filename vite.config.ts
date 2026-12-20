@@ -106,7 +106,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered manually in src/main.tsx
-      includeAssets: ['icon-v2.svg', 'apple-touch-icon-v2.png', 'icon-192-v2.png', 'icon-512-v2.png', 'icon-1024-v2.png'],
+      includeAssets: ['icon-v3.svg', 'apple-touch-icon-v3.png', 'icon-192-v3.png', 'icon-512-v3.png', 'icon-1024-v3.png'],
       // 무료판 D3: manifest 값은 src/pwa-manifest.ts(share_target 포함, 단위 시험으로 확인)
       manifest: APP_MANIFEST,
       workbox: {

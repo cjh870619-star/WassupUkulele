@@ -87,7 +87,7 @@ function StyleGroup({ settings, onSettings }: { settings: AppSettings; onSetting
   );
 }
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, onAbout, analytics, onAnalytics, extra, page, onPage }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, onAbout, analytics, onAnalytics, extra, page, onPage, installRow }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
@@ -108,6 +108,8 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   extra?: ComponentChildren;
   /** 12. 20.: 하위 화면(없으면 첫 목록) */
   page?: SetPage | null; onPage?: (p: SetPage | null) => void;
+  /** 12. 20. 도움말에 '홈 화면에 추가' */
+  installRow?: ComponentChildren;
 }) {
   const personalRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -130,7 +132,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
     mic: cs === 'ok' ? '맞춤' : cs === 'stale' ? '다시 맞추기 권장' : '맞추기 전',
     import: personal ? '코드 사이트 악보 읽기 켜짐' : '코드 사이트 악보 읽기 꺼짐',
     data: '기록 파일 저장·불러오기, 지우기',
-    help: '처음 안내, 의견 보내기',
+    help: '처음 안내, 홈 화면에 추가, 의견 보내기',
     info: `이용 통계 ${analytics === 'on' ? '보내는 중' : '보내지 않음'} · 버전 ${APP_VERSION}`,
   };
   return (
@@ -245,6 +247,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
         <section class="set-group" data-testid="help-group">
           <div class="set-row"><span class="lbl">도움말</span></div>
           {onReplayGuide ? <div class="set-row"><button type="button" class="btn block" data-testid="ob-replay" onClick={onReplayGuide}>처음 안내 다시 보기</button></div> : null}
+          {installRow}
           <div class="set-row">
             <a class="btn block" href={FEEDBACK_URL} data-testid="feedback-link" aria-describedby="feedback-note">의견 보내기</a>
           </div>
