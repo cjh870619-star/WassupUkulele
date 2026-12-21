@@ -50,13 +50,14 @@ describe('shareToPayload', () => {
     expect(r.payload.url).toBe('https://chords.example.invalid/s/1#:~:text=abc');
     expect(r.payload.text).toBe(SHEET.trim());
   });
-  it('주소만 공유하면 악보가 없으므로 no-sheet(안드로이드 안내는 공유 메뉴 방법)', () => {
+  it('주소만 공유하면 url-only(12-21 ③: 가사를 골라 공유하라는 그림 안내)', () => {
     const r = shareToPayload({ title: '곡 페이지', text: 'https://chords.example.invalid/s/1', url: '' });
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(r.code).toBe('no-sheet');
+    expect(r.code).toBe('url-only');
     const v = failureView(r, { os: 'android', browser: 'samsung' });
-    expect(v.body).toContain("'공유' → '와썹 우쿨렐레'");
+    expect(v.title).toBe('페이지 주소만 받았습니다');
+    expect(v.body).toContain('가사를 먼저 골라서 공유');
     expect(v.body).not.toContain('사파리');
   });
   it('아무것도 없으면 empty', () => {

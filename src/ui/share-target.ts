@@ -31,7 +31,7 @@ const URL_RE = /https?:\/\/\S+/;
 
 /**
  * 공유 값 → 가져오기 페이로드. 크롬의 '글 선택 → 공유'는 글 끝(또는 앞)에 페이지 주소를 붙이고 글을 따옴표로 감싸므로
- * url이 비어 있으면 그 주소를 떼어 url로 쓴다. 악보 글 없이 주소만 오면 no-sheet.
+ * url이 비어 있으면 그 주소를 떼어 url로 쓴다. 악보 글 없이 주소만 오면 url-only(12-21 ③: 보내는 방법 그림 안내).
  */
 export function shareToPayload(d: SharedData): { ok: true; payload: ImportPayload } | ImportFailure {
   let text = (d.text ?? '').replace(/\r\n?/g, '\n');
@@ -47,7 +47,7 @@ export function shareToPayload(d: SharedData): { ok: true; payload: ImportPayloa
   // 크롬이 붙이는 따옴표(“…” 또는 "…") 벗기기
   const q = /^["“]([\s\S]*)["”]$/.exec(text);
   if (q) text = q[1]!.trim();
-  if (!text) return url || title ? fail('no-sheet', '주소만 공유됨') : fail('empty');
+  if (!text) return url || title ? fail('url-only', '주소만 공유됨') : fail('empty');
   return { ok: true, payload: { v: 1, url, title, text } };
 }
 

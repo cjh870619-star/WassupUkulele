@@ -45,6 +45,32 @@ pre.raw { margin: 0; font-size: var(--fs-small); }
 .preview .more { font-size: var(--fs-caption); color: var(--c-ink-2); padding: 2px 0 8px; }
 .bottom-cta { position: sticky; bottom: 0; padding: 10px var(--screen-pad) calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; background: var(--c-bg); }
 textarea.paste { min-height: 50dvh; font: inherit; font-size: 16px; padding: 12px; border-radius: var(--r-s); border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); white-space: pre; }
+/* 12-21 곡 가져오기 한 화면 */
+.paste-screen .body { gap: 12px; }
+.paste-screen textarea.paste { min-height: 36dvh; }
+.paste-screen .btn .icon { width: 22px; height: 22px; }
+.paste-lead { margin: 0; font-size: var(--fs-body); line-height: 1.5; }
+.paste-or { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); color: var(--c-ink-2); }
+.paste-or::before, .paste-or::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
+/* 12-21 ③ 보내는 방법 그림 3칸 */
+.send-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.send-steps li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: var(--fs-small); line-height: 1.4; }
+.send-steps li > span { display: block; }
+.send-steps li b { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 50%; background: var(--c-accent); color: var(--c-on-accent); font-size: 14px; vertical-align: 1px; }
+.send-steps svg { display: block; }
+.ss-phone { fill: var(--c-surface); stroke: var(--c-line-strong); stroke-width: 2; }
+.ss-line { fill: var(--c-line-strong); }
+.ss-line.strong { fill: var(--c-ink-2); }
+.ss-chord { fill: var(--c-accent); opacity: .75; }
+.ss-sel { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 1.5; opacity: .9; }
+.ss-finger { fill: var(--c-ink); opacity: .28; }
+.ss-bubble { fill: var(--c-ink); }
+.ss-bubble-t { fill: var(--c-ink-inv); font-size: 9px; font-weight: 700; font-family: inherit; }
+.fail-lines ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.fail-lines li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--r-s); background: var(--c-surface); }
+.fail-lines .no { font-size: var(--fs-caption); color: var(--c-ink-2); }
+.fail-lines code { font-size: 15px; white-space: pre-wrap; word-break: break-all; }
+.fail-install { display: flex; flex-direction: column; gap: 6px; }
 .steps-list { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
 .code-box { display: flex; flex-direction: column; gap: 8px; }
 pre.code { margin: 0; max-height: 240px; overflow: auto; font-size: 11px; line-height: 1.35; background: var(--c-surface); border-radius: var(--r-s); padding: 10px; white-space: pre; user-select: all; -webkit-user-select: all; }

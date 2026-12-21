@@ -8,7 +8,7 @@
  *  - previewSource: 미리보기 출처 표시는 payload.url의 호스트(URL 해석 결과)와 받은 경로로만 계산
  */
 import {
-  decodeImportHash, fail, HASH_PREFIX, LIMITS, normalizePayload, parseClipboardText,
+  decodeImportHash, fail, HASH_PREFIX, isUrlOnlyText, LIMITS, normalizePayload, parseClipboardText,
   type FailureCode, type ImportFailure, type ImportPayload, type ImportSuccess,
 } from '../import/index.ts';
 import { runImport, type RunImportOptions } from '../import/worker-client.ts';
@@ -153,6 +153,7 @@ export async function receiveFromClipboard(text: unknown, o: ReceiveOptions = {}
 
 /** 붙여넣기 화면 글 → 워커 해석 */
 export async function receiveFromPaste(text: string, o: ReceiveOptions = {}): Promise<Received> {
+  if (isUrlOnlyText(text)) return fail('url-only');
   return finishReceive(normalizePayload({ v: 1, url: '', title: '', text }), 'paste', o);
 }
 
@@ -227,23 +228,25 @@ export function songFromImport(
 }
 
 const FAIL_TEXT: Partial<Record<FailureCode, { title: string; body: string }>> = {
-  'personal-off': { title: '개인 가져오기가 꺼져 있습니다', body: '설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다. 코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.' },
+  'personal-off': { title: '코드 사이트 악보는 개인 연습용으로만 가져옵니다', body: '개인 가져오기가 꺼져 있어 아직 읽지 않았습니다. 아래 단추를 누르면 켜고 바로 가져옵니다.' },
   timeout: { title: '악보를 읽는 데 너무 오래 걸려 멈췄습니다', body: '받은 내용이 지나치게 크거나 이상합니다. 곡 페이지 하나만 연 상태에서 다시 보내 주세요.' },
   'bad-encoding': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 보내 주세요. 계속되면 단축어를 다시 만들어 주세요.' },
   'bad-json': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 보내 주세요.' },
   'too-large': { title: '받은 내용이 너무 큽니다', body: '곡 페이지 하나만 연 상태에서 다시 보내 주세요.' },
   empty: { title: '받은 내용이 비어 있습니다', body: '곡 페이지가 다 열린 뒤 다시 보내 주세요.' },
-  'no-chords': { title: '코드를 찾지 못해 저장하지 않았습니다', body: '받은 글에 [C]나 가사 위 코드 줄이 없습니다. 곡 페이지 전체가 열린 상태에서 다시 보내 주세요.' },
+  'no-chords': { title: '코드를 찾지 못해 저장하지 않았습니다', body: '가사 위에 코드 줄이 있거나 [C]처럼 코드가 적힌 글이어야 합니다. 코드와 가사 부분을 함께 복사했는지 확인해 주세요.' },
   'no-sheet': { title: '악보 부분을 찾지 못했습니다', body: "사파리에서 코드와 가사가 있는 부분을 길게 눌러 선택한 뒤 다시 '우쿨렐레로 보내기'를 누르세요. 선택한 부분만 보냅니다." },
   'unsupported-version': { title: '단축어가 오래되었습니다', body: '단축어 설정 방법을 보고 다시 만들어 주세요.' },
+  'url-only': { title: '페이지 주소만 받았습니다', body: '앱은 주소로 곡 페이지를 열어 읽지 않습니다. 곡 페이지에서 코드와 가사 글을 골라 복사해 주세요.' },
 };
 
 /** 무료판 D2·D3: 갤럭시는 단축어 대신 공유 메뉴로 보내므로 단축어·사파리 안내를 공유 메뉴 안내로 바꾼다 */
 const ANDROID_FAIL_TEXT: Partial<Record<FailureCode, { title: string; body: string }>> = {
   'bad-encoding': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 공유해 주세요.' },
   'no-sheet': { title: '악보 부분을 찾지 못했습니다', body: sendSheetHowTo({ os: 'android', browser: 'chrome' }) },
-  'no-chords': { title: '코드를 찾지 못해 저장하지 않았습니다', body: "받은 글에 [C]나 가사 위 코드 줄이 없습니다. 페이지 주소만 공유하면 악보가 오지 않습니다. 코드와 가사 부분을 길게 눌러 선택한 뒤 '공유'를 누르세요." },
+  'no-chords': { title: '코드를 찾지 못해 저장하지 않았습니다', body: "가사 위에 코드 줄이 있거나 [C]처럼 코드가 적힌 글이어야 합니다. 코드와 가사 부분을 길게 눌러 함께 선택한 뒤 '공유'를 누르세요." },
   'unsupported-version': { title: '받은 내용의 형식이 오래되었습니다', body: '곡 페이지에서 다시 공유해 주세요.' },
+  'url-only': { title: '페이지 주소만 받았습니다', body: '그냥 공유하면 주소만 옵니다. 아래처럼 가사를 먼저 골라서 공유해 주세요.' },
 };
 
 export function failureView(f: ImportFailure, platform: Platform = currentPlatform()): { title: string; body: string; detail: string } {

@@ -40,19 +40,45 @@ export function charWidth(cp: number, wide = 2): number {
   return 1;
 }
 
-const SEPARATOR = /^(\|{1,2}|\/|-|–|—|:|%|\(|\)|…|\.{2,}|\|:|:\|)$/;
-const REPEAT = /^\(?[x×]\d{1,2}\)?$/i;
+const SEPARATOR = /^(\|{1,2}|\/|-|–|—|:|%|\(|\)|…|\.{2,}|\|:|:\||→|->|>|,|·)$/;
+// 12-21 ② 너그러운 읽기: 반복 표시 x2·×2·*2·(x2)·2번·(2회)·반복
+const REPEAT = /^\(?(?:[x×*]\s?\d{1,2}|\d{1,2}\s?(?:번|회|x|×)|반복|repeat)\)?$/i;
 const NO_CHORD = /^(N\.?C\.?)$/i;
+/** 코드 줄 앞에 붙는 구간 이름(전주: C G, [간주] Am F, Intro C G) */
+const LINE_LABEL = /^[\[(]?(\d\s*절|후렴|간주|전주|후주|브릿지|브리지|코러스|인트로|아웃트로|엔딩|반주|verse\s?\d?|chorus|bridge|intro|outro|interlude|pre-?chorus|ending|solo|inst\.?)[\])]?\s*:?$/i;
+/** 코드 뒤 박 수·괄호 숫자: C(2), G7(4), Am(2박) */
+const BEAT_SUFFIX = /\((\d{1,2})(?:박)?\)$/;
 
 export interface ChordToken {
   col: number;
   name: string;
 }
 
-/** 코드만 있는 줄이면 코드 토큰(열 위치 포함), 아니면 null */
-export function chordLineTokens(line: string, wide = 2): ChordToken[] | null {
+/** 코드 줄 판별 결과(너그러운 읽기): 코드 토큰과, 줄 안에 섞여 있던 구간 이름·반복 표시 */
+export interface ChordLineInfo {
+  tokens: ChordToken[];
+  /** 줄 앞 구간 이름(전주, 간주, Intro 등) */
+  label?: string;
+  /** 반복 표시(×2, 2번 등) */
+  repeat?: string;
+}
+
+/** 토큰 하나를 코드 이름으로(끝 쉼표, 괄호 감싸기, 박 수 괄호를 떼고 본다). 코드가 아니면 null */
+function chordOf(tok: string): string | null {
+  let t = tok.replace(/[,;]$/, '');
+  t = t.replace(/^\((.*)\)$/, '$1');
+  if (isChordToken(t)) return t;
+  const b = t.replace(BEAT_SUFFIX, '');
+  if (b !== t && isChordToken(b)) return b;
+  return null;
+}
+
+/** 코드만 있는 줄(구간 이름·반복 표시·구분 기호 허용)이면 정보, 아니면 null */
+export function chordLineInfo(line: string, wide = 2): ChordLineInfo | null {
   if (line.trim() === '') return null;
   const tokens: ChordToken[] = [];
+  let label: string | undefined;
+  let repeat: string | undefined;
   let col = 0;
   let i = 0;
   const chars = Array.from(line);
@@ -70,17 +96,63 @@ export function chordLineTokens(line: string, wide = 2): ChordToken[] | null {
       col += charWidth(chars[i]!.codePointAt(0)!, wide);
       i++;
     }
-    if (SEPARATOR.test(tok) || REPEAT.test(tok)) continue;
+    if (SEPARATOR.test(tok)) continue;
+    if (REPEAT.test(tok)) { repeat ??= tok.replace(/^\((.*)\)$/, '$1'); continue; }
+    // 구간 이름은 코드보다 앞에만(가사 중간 단어를 이름으로 보지 않음)
+    if (chordCount === 0 && label === undefined && LINE_LABEL.test(tok)) { label = tok.replace(/:$/, '').replace(/^[\[(]/, '').replace(/[\])]$/, ''); continue; }
     const bare = tok.replace(/^\((.*)\)$/, '$1');
     if (NO_CHORD.test(bare)) {
       tokens.push({ col: startCol, name: 'N.C.' });
       continue;
     }
-    if (!isChordToken(bare)) return null;
-    tokens.push({ col: startCol, name: bare });
+    const name = chordOf(tok);
+    if (name === null) return null;
+    tokens.push({ col: startCol, name });
     chordCount++;
   }
-  return chordCount > 0 ? tokens : null;
+  if (chordCount === 0) return null;
+  const out: ChordLineInfo = { tokens };
+  if (label) out.label = label;
+  if (repeat) out.repeat = repeat;
+  return out;
+}
+
+/** 코드만 있는 줄이면 코드 토큰(열 위치 포함), 아니면 null */
+export function chordLineTokens(line: string, wide = 2): ChordToken[] | null {
+  return chordLineInfo(line, wide)?.tokens ?? null;
+}
+
+/**
+ * 12-21 ②: 한 줄 안에 코드와 가사가 섞인 줄(C 가나다 G 라마) → 인라인 ChordPro 줄. 아니면 null.
+ * 첫 낱말이 코드이고 코드가 2개 이상이며, 한글이 있거나 코드가 3개 이상일 때만(영어 가사 'Am I …' 오판 방지).
+ */
+export function mixedInlineLine(line: string): string | null {
+  const words = line.trim().split(/\s+/);
+  if (words.length < 3 || words.length > 80) return null;
+  const isChord = words.map((w) => chordOf(w));
+  if (isChord[0] === null) return null;
+  const n = isChord.filter((c) => c !== null).length;
+  if (n < 2 || n === words.length) return null;
+  if (!/[\uac00-\ud7a3]/.test(line) && n < 3) return null;
+  let out = '';
+  let pending: string[] = [];
+  for (let k = 0; k < words.length; k++) {
+    const c = isChord[k];
+    if (c !== null && c !== undefined) { pending.push(c); continue; }
+    out += (out ? ' ' : '') + pending.map((p) => `[${p}]`).join('') + escapeLyric(words[k]!);
+    pending = [];
+  }
+  if (pending.length) out += (out ? ' ' : '') + pending.map((p) => `[${p}]`).join(' ');
+  return guardLineStart(out);
+}
+
+/** 줄의 낱말 가운데 코드 비율(실패 안내용: 코드 줄처럼 보이는데 못 읽은 줄 찾기) */
+export function chordRatio(line: string): { chords: number; words: number } {
+  const words = line.trim().split(/\s+/).filter(Boolean);
+  if (words.length > 40) return { chords: 0, words: words.length };
+  let chords = 0;
+  for (const w of words) if (chordOf(w) !== null) chords++;
+  return { chords, words: words.length };
 }
 
 /** ChordPro 가사 글자 이스케이프 */

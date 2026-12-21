@@ -21,37 +21,22 @@ function watchExternal(page: Page) {
   return ext;
 }
 
-test('꺼짐(기본): 코드툴 페이로드 해시 → 안내 → 설정 열기 → 켜기 → 다시 가져오기 성공, 새로 고쳐도 켜짐 유지', async ({ page }) => {
+test('꺼짐(기본): 코드툴 페이로드 해시 → 안내 → 그 자리에서 켜고 가져오기 성공(12-21 ⑤), 새로 고쳐도 켜짐 유지', async ({ page }) => {
   const ext = watchExternal(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./' + hashOf(CT));
   await expect(page.getByTestId('import-fail')).toBeVisible();
   await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'personal-off');
-  await expect(page.getByTestId('fail-banner')).toContainText('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.');
-  await expect(page.getByTestId('fail-banner')).toContainText('코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.');
+  await expect(page.getByTestId('fail-banner')).toContainText('아래 단추를 누르면 켜고 바로 가져옵니다.');
+  await expect(page.getByTestId('personal-enable-note')).toContainText('개인 연습용입니다.');
   // 해시는 해석 전에 지워짐
   expect(new URL(page.url()).hash).toBe('');
   mkdirSync(SHOTS, { recursive: true });
   await page.screenshot({ path: `${SHOTS}/personal-off-notice-light.png` });
 
-  await page.getByTestId('fail-open-settings').click();
-  await expect(page.getByTestId('settings-screen')).toBeVisible();
-  const toggle = page.getByTestId('set-personal-import');
-  await expect(toggle).toHaveAttribute('aria-checked', 'false');
-  await expect(toggle).toBeFocused();
-  await expect(toggle).toBeInViewport();
-  await expect(page.getByTestId('personal-import-note')).toHaveText('개인 연습용입니다. 가져온 악보는 이 기기 안에만 저장되며, 다른 사람과 공유하지 마세요.');
-  for (const el of [toggle, page.getByTestId('tab-settings')]) expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await page.screenshot({ path: `${SHOTS}/settings-personal-off-light.png` });
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');
-  const retry = page.getByTestId('retry-import');
-  await expect(retry).toBeVisible();
-  expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await page.screenshot({ path: `${SHOTS}/settings-personal-on-light.png` });
-  await retry.click();
+  const enable = page.getByTestId('fail-enable-personal');
+  expect((await enable.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await enable.click();
 
   await expect(page.getByTestId('import-preview')).toBeVisible();
   await expect(page.getByTestId('import-format')).toContainText('코드툴 형식');
@@ -83,7 +68,6 @@ test('꺼짐에서도 범용 텍스트([C] 인라인 링크·붙여넣기)는 �
   await page.getByTestId('import-cancel').click();
 
   await page.getByTestId('open-import').click();
-  await page.getByTestId('opt-paste').click();
   await page.getByTestId('paste-input').fill('C        Am\n가나다라 마바사\nF        G7\n아자차카 타파하');
   await page.getByTestId('paste-next').click();
   await expect(page.getByTestId('import-preview')).toBeVisible();
@@ -92,7 +76,6 @@ test('꺼짐에서도 범용 텍스트([C] 인라인 링크·붙여넣기)는 �
 
   // 붙여 넣은 [코드][박] 원본 형식은 꺼짐에서 안내
   await page.getByTestId('open-import').click();
-  await page.getByTestId('opt-paste').click();
   await page.getByTestId('paste-input').fill(CT.text);
   await page.getByTestId('paste-next').click();
   await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'personal-off');
@@ -119,15 +102,17 @@ test('단축어 안내: 꺼짐이면 코드 사이트 이름 없이 설정 안�
   await expect(page.getByTestId('shortcut-code')).toContainText('songChordSource');
 });
 
-test('다크: 안내·설정 캡처(390px)', async ({ page }) => {
+test('다크: 안내 캡처(390px), 켜고 가져오기 → 설정에도 켜짐', async ({ page }) => {
   mkdirSync(SHOTS, { recursive: true });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./' + hashOf(CT));
   await expect(page.getByTestId('import-fail')).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/personal-off-notice-dark.png` });
-  await page.getByTestId('fail-open-settings').click();
-  await page.getByTestId('set-personal-import').click();
-  await expect(page.getByTestId('retry-import')).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/settings-personal-on-dark.png` });
+  await page.getByTestId('fail-enable-personal').click();
+  await expect(page.getByTestId('import-preview')).toBeVisible();
+  await page.getByTestId('import-cancel').click();
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-nav-import').click();
+  await expect(page.getByTestId('set-personal-import')).toHaveAttribute('aria-checked', 'true');
 });

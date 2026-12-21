@@ -45,16 +45,16 @@ test.describe('갤럭시 크롬', () => {
     expect((await notice.boundingBox())!.y).toBeLessThan((await tuner.boundingBox())!.y);
   });
 
-  test('D2 가져오기 시트: 단축어 대신 공유 메뉴 안내, 단축어 설정 단추 없음', async ({ page }) => {
+  test('D2 곡 가져오기 화면: 단축어 대신 공유 메뉴 안내, 단축어 설정 단추 없음', async ({ page }) => {
     await skipOnboarding(page);
     await ready(page);
     await page.getByTestId('tab-library').click();
     await expect(page.getByTestId('empty-imported')).toContainText("'공유' → '와썹 우쿨렐레'");
-    await page.getByTestId('empty-imported').getByRole('button', { name: '가져오기' }).click();
-    await expect(page.getByTestId('import-sheet')).toBeVisible();
+    await page.getByTestId('empty-imported').getByRole('button', { name: '곡 가져오기' }).click();
+    await expect(page.getByTestId('paste-screen')).toBeVisible();
     await expect(page.getByTestId('import-fastest')).toContainText("'공유' → '와썹 우쿨렐레'");
     await expect(page.getByTestId('opt-guide')).toHaveCount(0);
-    await expect(page.getByTestId('import-sheet')).not.toContainText('단축어');
+    await expect(page.getByTestId('paste-screen')).not.toContainText('단축어');
     await shot(page, 'android-import-sheet');
   });
 
@@ -76,13 +76,17 @@ test.describe('갤럭시 크롬', () => {
     expect(ext).toEqual([]);
   });
 
-  test('D3 주소만 공유하면 악보가 없다는 안내(공유 메뉴 방법)', async ({ page }) => {
+  test('D3 주소만 공유하면 보내는 방법 그림 3칸 + 붙여넣기로 이어 가기(12-21 ③)', async ({ page }) => {
     await skipOnboarding(page, shareUrl({ share_title: '곡 페이지', share_text: 'https://chords.example.invalid/s/9' }));
     await expect(page.getByTestId('import-fail')).toBeVisible();
-    await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'no-sheet');
-    await expect(page.getByTestId('fail-banner')).toContainText("'공유' → '와썹 우쿨렐레'");
+    await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'url-only');
+    await expect(page.getByTestId('fail-banner')).toContainText('가사를 먼저 골라서 공유');
     await expect(page.getByTestId('fail-banner')).not.toContainText('사파리');
+    await expect(page.getByTestId('send-steps').locator('li')).toHaveCount(3);
+    await expect(page.getByTestId('send-steps')).toContainText("'공유' → '와썹 우쿨렐레'");
     await shot(page, 'android-share-url-only');
+    await page.getByTestId('fail-paste').click();
+    await expect(page.getByTestId('paste-screen')).toBeVisible();
   });
 
   test('D4 곡 링크: 기본곡에서 링크 복사 → 그 링크를 열면 같은 곡 미리보기, D5 큰 글씨가 그 곡 화면에도 적용', async ({ page }) => {
@@ -136,14 +140,14 @@ test.describe('갤럭시 삼성 인터넷', () => {
 
 test.describe('아이폰(기존 동작 유지)', () => {
   test.use({ userAgent: IPHONE_UA, viewport: { width: 390, height: 844 } });
-  test('첫 화면은 사파리 안내, 가져오기 시트에 단축어 설정 단추 유지', async ({ page }) => {
+  test('첫 화면은 사파리 안내, 곡 가져오기 화면에 단축어 설정 단추 유지', async ({ page }) => {
     await page.goto('./');
     await expect(page.getByTestId('first-run-notice')).toContainText('아이폰은 사파리에서 쓰세요');
     await shot(page, 'iphone-first-run');
     await skipOnboarding(page);
     await ready(page);
     await page.getByTestId('tab-library').click();
-    await page.getByTestId('empty-imported').getByRole('button', { name: '가져오기' }).click();
+    await page.getByTestId('empty-imported').getByRole('button', { name: '곡 가져오기' }).click();
     await expect(page.getByTestId('opt-guide')).toBeVisible();
     await expect(page.getByTestId('import-fastest')).toContainText('우쿨렐레로 보내기');
   });

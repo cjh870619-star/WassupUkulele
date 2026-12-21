@@ -189,6 +189,33 @@ test('라이브러리: 검색, 이름 바꾸기, 삭제 확인, 빈 상태', asy
   await expect(page.getByTestId('empty-imported')).toBeVisible();
 });
 
+test('곡 가져오기 한 번(12-21 ①): [복사한 곡 붙여넣기] → 바로 확인 화면, 빈 클립보드·주소만 복사는 안내', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __clip: string };
+    w.__clip = '';
+    navigator.clipboard.readText = async () => w.__clip;
+  });
+  await page.goto('./');
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('open-import').click();
+  await expect(page.getByTestId('paste-screen')).toBeVisible();
+  await expect(page.getByTestId('paste-next')).toHaveCount(0);
+  await page.getByTestId('paste-clipboard').click();
+  await expect(page.getByTestId('paste-clip-msg')).toContainText('복사한 내용이 없습니다');
+  // 주소만 복사함 → 그림 안내 → 붙여넣기로 돌아옴
+  await page.evaluate(() => { (window as unknown as { __clip: string }).__clip = 'https://chords.example.invalid/s/1'; });
+  await page.getByTestId('paste-clipboard').click();
+  await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'url-only');
+  await expect(page.getByTestId('send-steps')).toContainText("'복사' 누르기");
+  await page.getByTestId('fail-paste').click();
+  // 블로그식 글(구간 이름, 한 줄 건너 빈 줄, 반복 표시)
+  await page.evaluate(() => { (window as unknown as { __clip: string }).__clip = '전주: C  G  Am  F\n\nC        Am\n\n가짜가사 첫줄이다\n\nF        G7   x2\n\n가짜가사 둘째줄'; });
+  await page.getByTestId('paste-clipboard').click();
+  await expect(page.getByTestId('import-preview')).toBeVisible();
+  await expect(page.getByTestId('import-source')).toContainText('클립보드에서 읽은 내용입니다.');
+  await expect(page.getByTestId('chips').locator('li')).toHaveText(['C', 'G', 'Am', 'F', 'G7']);
+});
+
 test('홈 화면 앱: 클립보드 배너 → 누를 때만 읽음 → 미리보기 → 저장', async ({ page }) => {
   const clip = 'https://uke.example.invalid/app/' + hashOf({ ...SONG, url: 'https://unknown.example.invalid/clip' });
   await page.addInitScript((text) => {
@@ -207,18 +234,17 @@ test('홈 화면 앱: 클립보드 배너 → 누를 때만 읽음 → 미리보
   await expect(page.getByTestId('song-title')).toHaveText('가짜 노래 셋');
 });
 
-test('사파리 탭에서는 클립보드 배너 없음, 가져오기 시트·텍스트 붙여넣기·단축어 안내', async ({ page, baseURL }) => {
+test('사파리 탭에서는 클립보드 배너 없음, 곡 가져오기 화면·붙여넣기·단축어 안내', async ({ page, baseURL }) => {
   await page.goto('./');
   await expect(page.getByTestId('clip-banner')).toHaveCount(0);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-import').click();
-  await expect(page.getByTestId('import-sheet')).toBeVisible();
+  await expect(page.getByTestId('paste-screen')).toBeVisible();
   await page.getByTestId('opt-guide').click();
   await expect(page.getByTestId('shortcut-guide')).toBeVisible();
   await expect(page.getByTestId('shortcut-code')).toContainText(`var APP_URL = '${baseURL}';`);
   await page.getByRole('button', { name: '돌아가기' }).click();
   await page.getByTestId('open-import').click();
-  await page.getByTestId('opt-paste').click();
   await page.getByTestId('paste-input').fill('C       G7\n가나다라 마바사아\n');
   await page.getByTestId('paste-next').click();
   await expect(page.getByTestId('import-preview')).toBeVisible();

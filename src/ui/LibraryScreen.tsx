@@ -4,7 +4,7 @@
  * 5차(개발팀 K): 기본 곡집 — 분류 칩(민요·옛 노래 / 창작곡 / 코드 진행 연습), 행마다 난이도·코드 수·사용 코드,
  *   검색은 기본곡의 가수·작사·작곡까지. 분류·검색·내 코드 필터는 함께 걸린다(./songbook.ts filterBook).
  */
-import { currentPlatform, sendSheetHowTo } from './device.ts';
+import { currentPlatform } from './device.ts';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Song } from '../store/types.ts';
 import { Banner, ChordText, Dialog, Seg } from './Common.tsx';
@@ -136,7 +136,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
     <div class="screen" data-testid="library-screen">
       <header class="appbar">
         <h1>라이브러리</h1>
-        <button type="button" class="btn primary" data-testid="open-import" onClick={onImport}><Icon id="i-import" />가져오기</button>
+        <button type="button" class="btn primary" data-testid="open-import" onClick={onImport}><Icon id="i-import" />곡 가져오기</button>
       </header>
       <div class="body">
         {banner}
@@ -221,9 +221,9 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
             <div class="group-label">가져온 곡</div>
             <div class="state" data-testid="empty-imported">
               <div class="st-h"><Icon id="i-library" />아직 가져온 곡이 없습니다</div>
-              <p>{sendSheetHowTo(currentPlatform())}</p>
+              <p>{currentPlatform().os === 'android' ? "곡 페이지에서 코드와 가사를 복사한 뒤 '곡 가져오기'를 누르세요. 글을 골라 '공유' → '와썹 우쿨렐레'로 보내도 됩니다." : "곡 페이지에서 코드와 가사를 복사한 뒤 '곡 가져오기'를 누르세요."}</p>
               <div class="btns">
-                <button type="button" class="btn primary" onClick={onImport}><Icon id="i-import" />가져오기</button>
+                <button type="button" class="btn primary" onClick={onImport}><Icon id="i-import" />곡 가져오기</button>
                 {onCatalog ? <button type="button" class="btn" data-testid="empty-catalog" onClick={onCatalog}><Icon id="i-down" />곡 받기</button> : null}
                 {f === 'import' ? <button type="button" class="btn" onClick={() => setF('builtin')}>기본곡 보기</button> : null}
               </div>

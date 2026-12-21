@@ -24,7 +24,9 @@ export type FailureCode =
   | 'parse-error'
   | 'timeout'
   /** 5차: 개인 가져오기가 꺼져 있어 사이트 전용 형식을 받지 않음 */
-  | 'personal-off';
+  | 'personal-off'
+  /** 12-21 ③: 악보 글 없이 페이지 주소만 받음(갤럭시 '그냥 공유', 주소만 복사) */
+  | 'url-only';
 
 export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
   empty: '가져올 내용이 비어 있습니다.',
@@ -39,12 +41,15 @@ export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
   'parse-error': '악보를 해석하는 중 문제가 생겼습니다.',
   timeout: '악보를 해석하는 데 너무 오래 걸려 멈췄습니다.',
   'personal-off': '개인 가져오기가 꺼져 있어 코드 사이트 악보를 읽지 않았습니다.',
+  'url-only': '페이지 주소만 받았습니다. 악보 글이 없습니다.',
 };
 
 export interface ImportFailure {
   ok: false;
   code: FailureCode;
   message: string;
+  /** 12-21 ②: no-chords일 때 코드 줄처럼 보였지만 읽지 못한 줄(앞 3개, 줄 번호는 1부터). 화면에 '어느 줄이 문제인지' 보여 준다 */
+  lines?: { no: number; text: string }[];
 }
 
 export function fail(code: FailureCode, detail?: string): ImportFailure {

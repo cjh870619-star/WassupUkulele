@@ -7,12 +7,20 @@
 import { normalizePayload } from './payload';
 import { fail, LIMITS, type ImportFailure, type ImportPayload } from './types';
 
+/** 12-21 ③: 글 없이 페이지 주소 하나뿐인가(주소만 복사·공유). 앱은 그 주소에 접속하지 않으므로 악보를 읽을 수 없다 */
+export function isUrlOnlyText(input: unknown): boolean {
+  if (typeof input !== 'string') return false;
+  const t = input.trim();
+  return t.length <= 4000 && /^["“']?https?:\/\/\S+["”']?$/i.test(t);
+}
+
 export function parseClipboardText(input: unknown): { ok: true; payload: ImportPayload } | ImportFailure {
   try {
     if (typeof input !== 'string' || input.trim() === '') return fail('empty');
     // JSON 이스케이프 여유분 포함 상한
     if (input.length > LIMITS.maxContentChars + 10_000) return fail('too-large');
     const t = input.trim();
+    if (isUrlOnlyText(t)) return fail('url-only');
     if (t.startsWith('{') && t.endsWith('}')) {
       let data: unknown;
       try {

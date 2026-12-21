@@ -21,7 +21,7 @@ import { fail, LIMITS, type ImportFailure, type ImportPayload, type ImportResult
 export * from './types';
 export { normalizePayload, checkUrl } from './payload';
 export { encodeImportHash, decodeImportHash, HASH_PREFIX } from './hash';
-export { parseClipboardText } from './clipboard';
+export { parseClipboardText, isUrlOnlyText } from './clipboard';
 export { createRegistry, defaultRegistry, detectSite, type SiteRegistry } from './registry';
 export { chordtoolParser, parseChordtool } from './sites/chordtool';
 export { parseGeneric } from './generic';
