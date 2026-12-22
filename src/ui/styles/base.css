@@ -76,6 +76,7 @@ button { font: inherit; color: inherit; }
 .banner > .icon { width: 26px; height: 26px; }
 .banner b { display: block; font-size: var(--fs-body); font-weight: var(--fw-semibold); }
 .banner .detail { display: block; margin-top: 6px; color: var(--c-ink-2); font-size: var(--fs-caption); }
+.banner .detail[hidden] { display: none; }
 .banner.unsure { background: var(--c-unsure-soft); } .banner.unsure > .icon { color: var(--c-unsure); }
 .banner.bad { background: var(--c-bad-soft); } .banner.bad > .icon { color: var(--c-bad); }
 .banner.info { background: var(--c-accent-soft); } .banner.info > .icon { color: var(--c-accent); }

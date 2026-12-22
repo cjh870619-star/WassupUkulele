@@ -1,9 +1,9 @@
 /**
  * 웹 앱 manifest(vite.config.ts의 VitePWA가 manifest.webmanifest로 낸다). 시험에서 값을 확인하려고 따로 둔다.
- * 무료판 D3: share_target(GET) — 갤럭시(크롬·삼성 인터넷)에서 홈 화면에 추가한 앱이 공유 메뉴에 나타나고,
+ * 무료판 D3: share_target(12-22부터 POST, 사진 포함) — 갤럭시(크롬·삼성 인터넷)에서 홈 화면에 추가한 앱이 공유 메뉴에 나타나고,
  * 공유한 제목·글·주소가 시작 주소의 쿼리로 들어온다(src/ui/share-target.ts가 읽고 바로 지움). 아이폰 사파리는 share_target을 쓰지 않는다.
  */
-export const SHARE_PARAMS = { title: 'share_title', text: 'share_text', url: 'share_url' } as const;
+export const SHARE_PARAMS = { title: 'share_title', text: 'share_text', url: 'share_url', image: 'share_image' } as const;
 
 export const APP_MANIFEST = {
   // 12. 19. 홍보 전 R9: 한글 이름 병기(시니어가 읽고 찾을 수 있게). 홈 화면 이름은 한글
@@ -25,9 +25,14 @@ export const APP_MANIFEST = {
     // 안드로이드 모양 맞춤(원·물방울): 그림이 가운데 65% 안이라 잘리지 않음
     { src: 'icon-512-v3.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
+  // 12-22: 사진도 받으려고 POST(multipart). 서비스 워커(public/share-target-sw.js)가 받아 시작 주소 쿼리로 넘긴다
   share_target: {
-    action: './',
-    method: 'GET' as const,
-    params: { title: SHARE_PARAMS.title, text: SHARE_PARAMS.text, url: SHARE_PARAMS.url },
+    action: './share-target',
+    method: 'POST' as const,
+    enctype: 'multipart/form-data' as const,
+    params: {
+      title: SHARE_PARAMS.title, text: SHARE_PARAMS.text, url: SHARE_PARAMS.url,
+      files: [{ name: SHARE_PARAMS.image, accept: ['image/*'] }],
+    },
   },
 };

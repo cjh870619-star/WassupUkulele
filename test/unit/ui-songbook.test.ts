@@ -208,15 +208,26 @@ describe('설정 첫 화면(12. 20.): 목록만, 항목은 하위 화면', () =>
 });
 
 describe('가져오기 안내 화면', () => {
-  it('personal-off 실패 → [설정 열기]', () => {
-    const d = doc(h(ImportFailScreen, { failure: fail('personal-off'), onClose: noop, onOpenSettings: noop }));
-    expect(d.querySelector('[data-testid="fail-banner"]')!.textContent).toContain('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.');
-    expect(d.querySelector('[data-testid="fail-banner"]')!.textContent).toContain('코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.');
-    expect(d.querySelector('[data-testid="fail-open-settings"]')!.textContent).toBe('설정 열기');
+  it('personal-off 실패 → 그 자리에서 [개인 연습용으로 켜고 가져오기](12-21 ⑤)', () => {
+    const d = doc(h(ImportFailScreen, { failure: fail('personal-off'), onClose: noop, onEnablePersonal: noop }));
+    expect(d.querySelector('[data-testid="fail-banner"]')!.textContent).toContain('아래 단추를 누르면 켜고 바로 가져옵니다.');
+    expect(d.querySelector('[data-testid="personal-enable-note"]')!.textContent).toContain('개인 연습용입니다.');
+    expect(d.querySelector('[data-testid="fail-enable-personal"]')!.textContent).toBe('개인 연습용으로 켜고 가져오기');
   });
-  it('다른 실패에는 [설정 열기] 없음', () => {
-    const d = doc(h(ImportFailScreen, { failure: fail('no-chords'), onClose: noop, onOpenSettings: noop }));
-    expect(d.querySelector('[data-testid="fail-open-settings"]')).toBeNull();
+  it('다른 실패에는 켜기 단추 없음, 코드를 못 찾으면 붙여넣기로 다시', () => {
+    const d = doc(h(ImportFailScreen, { failure: fail('no-chords'), onClose: noop, onEnablePersonal: noop, onPaste: noop }));
+    expect(d.querySelector('[data-testid="fail-enable-personal"]')).toBeNull();
+    expect(d.querySelector('[data-testid="fail-paste"]')).not.toBeNull();
+  });
+  it('no-chords: 코드 줄처럼 보였지만 못 읽은 줄을 보여 줌(12-21 ②)', () => {
+    const d = doc(h(ImportFailScreen, { failure: { ...fail('no-chords'), lines: [{ no: 2, text: 'H7  Cmaj7#x  G' }] }, onClose: noop }));
+    expect(d.querySelector('[data-testid="fail-lines"]')!.textContent).toContain('2번째 줄');
+    expect(d.querySelector('[data-testid="fail-lines"] code')!.textContent).toBe('H7  Cmaj7#x  G');
+  });
+  it('url-only: 보내는 방법 그림 3칸 + 붙여넣기 단추(12-21 ③)', () => {
+    const d = doc(h(ImportFailScreen, { failure: fail('url-only'), onClose: noop, onPaste: noop }));
+    expect(d.querySelectorAll('[data-testid="send-steps"] li').length).toBe(3);
+    expect(d.querySelector('[data-testid="fail-paste"]')!.textContent).toContain('복사해서 붙여넣기로 가져오기');
   });
   it('단축어 안내: 꺼짐이면 화면 전체(붙여 넣을 코드 포함)에 사이트 이름·전용 코드 없음, 켜짐이면 개인용 코드와 문단', () => {
     (globalThis as { location?: unknown }).location ??= { origin: 'https://uke.example.invalid', pathname: '/app/' };

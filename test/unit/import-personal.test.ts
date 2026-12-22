@@ -51,12 +51,12 @@ describe('꺼짐: 코드툴 전용 해석을 쓰지 않음', () => {
   it('주소 없이 붙여 넣은 [코드][박] 원본 형식 → personal-off', () => {
     expect(code(off(BEAT_NO_URL))).toBe('personal-off');
   });
-  it('안내 문구: 설정 → 개인 가져오기', () => {
+  it('안내 문구: 개인 연습용, 그 자리에서 켜고 가져오기(12-21 ⑤)', () => {
     const r = off(CT_TEXT);
     if (r.ok) throw new Error('거부되어야 함');
     const v = failureView(r);
-    expect(v.title).toContain('개인 가져오기');
-    expect(v.body).toBe('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다. 코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.');
+    expect(v.title).toContain('개인 연습용');
+    expect(v.body).toBe('개인 가져오기가 꺼져 있어 아직 읽지 않았습니다. 아래 단추를 누르면 켜고 바로 가져옵니다.');
   });
 });
 

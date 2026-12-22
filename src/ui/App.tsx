@@ -35,7 +35,7 @@ import { sheetSizeOf } from '../store/settings.ts';
 import { SettingsScreen, type SetPage } from './SettingsScreen.tsx';
 import { InstallCard, InstallRow } from './InstallCard.tsx';
 import { SongScreen } from './SongScreen.tsx';
-import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
+import { ImportFailScreen, ImportPreview, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
 import { applyTheme, keepBootTheme, readMirror, StyleContext, type Theme } from './theme.ts';
 import {
@@ -49,7 +49,7 @@ import {
   takeImportHash, type Received, type ReceiveChannel,
 } from './import-receive.ts';
 import { buildBook } from './songbook.ts';
-import { isShareQuery, receiveFromShare, takeShareQuery } from './share-target.ts';
+import { isShareQuery, receiveFromShare, takeShareQuery, takeSharedImage } from './share-target.ts';
 import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
@@ -109,7 +109,7 @@ type Screen =
   /** 12. 19. 알아두기(initial = 바로 열 글, back = 돌아갈 화면) */
   | { kind: 'tips'; initial?: string; back?: Screen; backLabel?: string }
   | { kind: 'stage' }
-  | { kind: 'paste' }
+  | { kind: 'paste'; photo?: Blob }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
@@ -167,7 +167,6 @@ export function App() {
   /** 리텐션 1차 ⑦: 공연 일정 */
   const [stages, setStages] = useState<StageEvent[]>([]);
   const lastLesson = useRef<string | undefined>(undefined);
-  const [sheet, setSheet] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   // 7차: 저장소 설정을 읽기 전에는 theme-boot.js가 적용한 사본을 그대로 둔다(기본값으로 덮어 깜빡이지 않게)
   const [settingsReady, setSettingsReady] = useState(false);
@@ -438,6 +437,11 @@ export function App() {
   async function checkShare() {
     const shared = takeShareQuery();
     if (!shared) return;
+    // 12-22: 갤럭시에서 사진을 공유함 → 곡 가져오기 화면에서 바로 사진 읽기
+    if (shared.image && !shared.text.trim()) {
+      const img = await takeSharedImage();
+      if (img) { setTab('library'); setScreen({ kind: 'paste', photo: img }); return; }
+    }
     await runReceive(async () => {
       await settingsLoaded.current!.done;
       return receiveFromShare(shared, { personalImport: personalRef.current });
@@ -445,7 +449,6 @@ export function App() {
   }
 
   async function runReceive(fn: () => Promise<Received | null>) {
-    setSheet(false);
     setClipOffer(false);
     setReading(true);
     let r: Received | null;
@@ -913,9 +916,23 @@ export function App() {
       onCancel={closeImport} onSave={(e, m) => void saveImport(e, m)} />;
   } else if (screen.kind === 'fail') {
     body = <ImportFailScreen failure={screen.failure} onClose={closeImport}
-      onOpenSettings={() => { setFocusPersonal(true); setTab('settings'); setScreen({ kind: 'setPage', page: 'import' }); }} />;
+      onPaste={() => { clearImportHash(); setScreen({ kind: 'paste' }); }}
+      installRow={<InstallRow />}
+      onEnablePersonal={blocked ? () => {
+        // 12-21 ⑤: 설정까지 가지 않고 그 자리에서 켜고, 받은 내용(메모리에만 있음)을 바로 다시 가져온다
+        const b = blocked;
+        setBlocked(null);
+        const { personalImport: _p, ...rest } = settings;
+        changeSettings({ ...rest, personalImport: true });
+        void runReceive(() => receivePayload(b.payload, b.channel, { personalImport: true }));
+      } : undefined} />;
   } else if (screen.kind === 'paste') {
-    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} onNext={(t) => void runReceive(() => receiveFromPaste(t, { personalImport: personalRef.current }))} />;
+    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} initialPhoto={screen.photo}
+      readPhoto={(f, p) => import('../ocr/engine.ts').then((m) => m.readSheetPhoto(f, p))}
+      onNext={(t, title, photo) => void runReceive(() => receiveFromPaste(t, { personalImport: personalRef.current, title, photo }))}
+      readClipboard={typeof navigator.clipboard?.readText === 'function' ? () => navigator.clipboard.readText() : undefined}
+      onClipboardText={(t) => void runReceive(() => receiveFromClipboard(t, { personalImport: personalRef.current }))}
+      onGuide={() => setScreen({ kind: 'guide' })} />;
   } else if (screen.kind === 'guide') {
     body = <ShortcutGuide onClose={() => setScreen({ kind: 'tab' })} personalImport={personalImportOn(settings)} />;
   } else {
@@ -940,7 +957,7 @@ export function App() {
             todayText={goal || allSessions?.length ? goalView(allSessions ?? [], goal, Date.now(), localClock()).text : undefined}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
-            onImport={() => setSheet(true)}
+            onImport={() => setScreen({ kind: 'paste' })}
             onRename={(s, title) => guard(async (st) => { await st.putSong({ ...s, title, updatedAt: Date.now() }); await reloadSongs(st); })}
             onDelete={(s) => guard(async (st) => { await st.deleteSong(s.id); await reloadSongs(st); })} />
         ) : null}
@@ -966,12 +983,6 @@ export function App() {
           </div>
         ) : null}
         <TabBar tab={tab} onChange={(t) => { setTab(t); setFocusPersonal(false); setScreen({ kind: 'tab' }); }} />
-        {sheet ? (
-          <ImportSheet onClose={() => setSheet(false)} clipboardAvailable={typeof navigator.clipboard?.readText === 'function'}
-            onClipboard={() => { setSheet(false); void fromClipboard(); }}
-            onPaste={() => { setSheet(false); setScreen({ kind: 'paste' }); }}
-            onGuide={() => { setSheet(false); setScreen({ kind: 'guide' }); }} />
-        ) : null}
       </>
     );
   }

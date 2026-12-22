@@ -46,6 +46,7 @@ function thirdPartyLicenses(): Plugin {
     generateBundle(_opts, bundle) {
       collectModules(bundle as never);
       for (const name of SW_RUNTIME) collected.set(name, join(root, 'node_modules', name));
+      for (const name of OCR_PACKAGES) collected.set(name, join(root, 'node_modules', name));
       const out: string[] = [
         'Wassup Ukulele — 제3자 오픈소스 라이선스 고지',
         '이 앱의 배포 파일(앱 번들, 워커 번들, 서비스 워커 런타임)에 들어 있는 오픈소스 패키지와 그 라이선스 전문입니다.',
@@ -86,6 +87,44 @@ function thirdPartyLicenses(): Plugin {
   };
 }
 
+/**
+ * 12-22 사진에서 곡 가져오기: 기기 안 글자 인식 파일(tesseract.js 워커·엔진, 한국어·영어 best_int 자료)을
+ * node_modules에서 그대로 dist/ocr/에 넣는다(외부 CDN을 쓰지 않음). 개발 서버는 같은 주소로 내준다.
+ * 7.5MB 안팎이라 미리 캐시하지 않고(workbox globIgnores), 처음 쓸 때 runtimeCaching(CacheFirst)으로 보관한다.
+ */
+export const OCR_FILES: Record<string, string> = {
+  'worker.min.js': 'tesseract.js/dist/worker.min.js',
+  'tesseract-core-lstm.wasm.js': 'tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract-core-simd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'kor.traineddata.gz': '@tesseract.js-data/kor/4.0.0_best_int/kor.traineddata.gz',
+  'eng.traineddata.gz': '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+};
+/** 라이선스 고지에 더할 패키지(번들 밖에서 내주는 파일) */
+const OCR_PACKAGES = ['tesseract.js', 'tesseract.js-core', '@tesseract.js-data/kor', '@tesseract.js-data/eng'];
+
+function ocrAssets(): Plugin {
+  let root = process.cwd();
+  return {
+    name: 'ocr-assets',
+    configResolved(c) { root = c.root; },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /\/ocr\/([^/?#]+)/.exec(req.url ?? '');
+        const rel = m ? OCR_FILES[m[1]!] : undefined;
+        if (!rel) return next();
+        res.setHeader('Content-Type', m![1]!.endsWith('.js') ? 'text/javascript' : 'application/octet-stream');
+        res.end(readFileSync(join(root, 'node_modules', rel)));
+      });
+    },
+    generateBundle() {
+      if (this.meta.watchMode) return;
+      for (const [name, rel] of Object.entries(OCR_FILES)) {
+        this.emitFile({ type: 'asset', fileName: `ocr/${name}`, source: readFileSync(join(root, 'node_modules', rel)) });
+      }
+    },
+  };
+}
+
 /** D11: 개인정보·이용 안내 웹 고정 주소(privacy.html). 앱 화면과 같은 본문(src/privacy)으로 빌드 때 만든다 */
 function privacyPage(): Plugin {
   return {
@@ -103,6 +142,7 @@ export default defineConfig({
     preact(),
     thirdPartyLicenses(),
     privacyPage(),
+    ocrAssets(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered manually in src/main.tsx
@@ -113,9 +153,14 @@ export default defineConfig({
         // 7차: 글꼴은 기본 스타일 C 글꼴만 미리 캐시. A·B 글꼴은 처음 쓸 때 아래 runtimeCaching(CacheFirst)으로 캐시
         // 7차 재작업: ♭·♯ 전용 UkeAcc(U-acc-*, 3개 합계 약 3KB)는 세 스타일 공통이라 함께 미리 캐시
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}', 'assets/C-*.woff2', 'assets/U-*.woff2'],
+        // 12-22: 글자 인식 파일(ocr/)은 사진 가져오기를 처음 쓸 때만 받는다
+        globIgnores: ['ocr/**'],
         runtimeCaching: [
           { urlPattern: /\/assets\/[AB]-[^/]+\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'uke-fonts' } },
+          { urlPattern: /\/ocr\/[^/]+$/, handler: 'CacheFirst', options: { cacheName: 'uke-ocr' } },
         ],
+        // 12-22: 갤럭시 공유 메뉴(사진 포함, POST)를 받는 서비스 워커 조각(public/share-target-sw.js)
+        importScripts: ['share-target-sw.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
