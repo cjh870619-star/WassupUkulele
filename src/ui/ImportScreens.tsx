@@ -1,6 +1,8 @@
 /** 가져오기 화면들(시안 4·5·13, 12-21 개선): 곡 가져오기(붙여넣기 한 화면), 미리보기, 실패(보내는 방법 그림), 단축어 안내 */
 import { currentPlatform, sendSheetHowTo } from './device.ts';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { OcrProgress } from '../ocr/engine.ts';
+import type { SheetFromPhoto } from '../ocr/layout.ts';
 import type { ImportFailure, ImportPayload, ImportSuccess } from '../import/index.ts';
 import type { Song } from '../store/types.ts';
 import { Banner, Dialog } from './Common.tsx';
@@ -18,8 +20,22 @@ import personalShortcutTemplate from '../../docs/shortcut-personal.js?raw';
  * 12-21 ① 곡 가져오기 한 화면: 방법 고르기 창 없이 바로 이 화면. 맨 위 [복사한 곡 붙여넣기] 한 번이면 클립보드를 읽어 확인 화면으로,
  * 칸을 길게 눌러 붙여 넣어도 된다. 아이폰은 아래에 단축어 안내(사파리 공유로 바로 보내기)를 작게 둔다.
  */
-export function PasteScreen({ onCancel, onNext, readClipboard, onClipboardText, onGuide }: {
-  onCancel: () => void; onNext: (text: string) => void;
+export type ReadPhoto = (file: Blob, onProgress: (p: OcrProgress) => void) => Promise<SheetFromPhoto>;
+type PhotoState = { kind: 'idle' } | { kind: 'busy'; p: OcrProgress } | { kind: 'done'; chordLines: number } | { kind: 'error' };
+
+const OCR_STAGE: Record<OcrProgress['stage'], string> = {
+  prepare: '사진을 준비하는 중',
+  download: '처음 한 번 읽기 자료를 받는 중(약 7.5MB)',
+  read: '글자를 읽는 중',
+  chords: '코드를 한 번 더 확인하는 중',
+};
+
+export function PasteScreen({ onCancel, onNext, readClipboard, onClipboardText, onGuide, readPhoto, initialPhoto }: {
+  onCancel: () => void; onNext: (text: string, title?: string, photo?: boolean) => void;
+  /** 12-22: 사진에서 가져오기(기기 안 글자 인식). 없으면 단추를 숨김 */
+  readPhoto?: ReadPhoto;
+  /** 12-22: 갤럭시 공유 메뉴로 받은 사진(열자마자 읽기 시작) */
+  initialPhoto?: Blob;
   /** 클립보드 읽기(지원하지 않으면 없음 → 단추를 숨김) */
   readClipboard?: () => Promise<string>;
   onClipboardText?: (text: string) => void;
@@ -27,6 +43,27 @@ export function PasteScreen({ onCancel, onNext, readClipboard, onClipboardText, 
 }) {
   const [text, setText] = useState('');
   const [clipMsg, setClipMsg] = useState<'' | 'empty' | 'denied'>('');
+  const [photo, setPhoto] = useState<PhotoState>({ kind: 'idle' });
+  const [photoTitle, setPhotoTitle] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  async function fromPhoto(file: Blob) {
+    if (!readPhoto) return;
+    setClipMsg('');
+    setPhoto({ kind: 'busy', p: { stage: 'prepare', ratio: 0 } });
+    try {
+      const r = await readPhoto(file, (p) => setPhoto({ kind: 'busy', p }));
+      setText(r.text);
+      setPhotoTitle(r.title);
+      setPhoto({ kind: 'done', chordLines: r.chordLines });
+    } catch {
+      setPhoto({ kind: 'error' });
+    }
+  }
+  const started = useRef(false);
+  useEffect(() => {
+    if (initialPhoto && !started.current) { started.current = true; void fromPhoto(initialPhoto); }
+  }, [initialPhoto]);
+  const busy = photo.kind === 'busy';
   const platform = currentPlatform();
   const android = platform.os === 'android';
   async function pasteFromClipboard() {
@@ -51,6 +88,25 @@ export function PasteScreen({ onCancel, onNext, readClipboard, onClipboardText, 
             <Icon id="i-clip" />복사한 곡 붙여넣기
           </button>
         ) : null}
+        {readPhoto ? (
+          <>
+            <button type="button" class="btn l block" data-testid="paste-photo" disabled={busy} onClick={() => fileRef.current?.click()}>
+              <Icon id="i-photo" />악보 사진에서 가져오기
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" hidden data-testid="paste-photo-input"
+              onChange={(e) => { const el = e.target as HTMLInputElement; const f = el.files?.[0]; el.value = ''; if (f) void fromPhoto(f); }} />
+          </>
+        ) : null}
+        {photo.kind === 'busy' ? (
+          <div class="ocr-progress" role="status" aria-live="polite" data-testid="photo-busy">
+            <span>{OCR_STAGE[photo.p.stage]}…</span>
+            <div class="bar"><i style={{ width: `${Math.round(Math.min(1, Math.max(0, photo.p.ratio)) * 100)}%` }} /></div>
+            <small>사진은 이 기기 안에서만 읽고 어디에도 보내지 않습니다.</small>
+          </div>
+        ) : null}
+        {photo.kind === 'done' && photo.chordLines > 0 ? <Banner kind="ok" title="사진에서 악보를 읽었습니다" testid="photo-done">틀린 글자가 있으면 아래 칸에서 고친 뒤 [다음]을 누르세요. [C]처럼 대괄호 안이 코드입니다.</Banner> : null}
+        {photo.kind === 'done' && photo.chordLines === 0 ? <Banner kind="unsure" title="사진에서 코드를 찾지 못했습니다" testid="photo-done">코드 이름이 또렷하게 보이도록 다시 캡처하거나, 아래 칸에서 [C]처럼 코드를 넣어 주세요.</Banner> : null}
+        {photo.kind === 'error' ? <Banner kind="bad" title="사진을 읽지 못했습니다" testid="photo-error">인터넷이 연결된 곳에서 처음 한 번 읽기 자료를 받아야 합니다. 다른 사진으로 다시 해 보거나, 글을 복사해 붙여 넣어 주세요.</Banner> : null}
         {clipMsg === 'empty' ? <Banner kind="unsure" title="복사한 내용이 없습니다" testid="paste-clip-msg">곡 페이지에서 코드와 가사 부분을 길게 눌러 선택하고 '복사'를 누른 뒤 다시 오세요.</Banner> : null}
         {clipMsg === 'denied' ? <Banner kind="unsure" title="복사한 내용을 읽지 못했습니다" testid="paste-clip-msg">붙여넣기 허용을 물으면 허용을 눌러 주세요. 아래 칸을 길게 눌러 '붙여넣기'를 눌러도 됩니다.</Banner> : null}
         <div class="paste-or" aria-hidden={readClipboard ? undefined : 'true'}>{readClipboard ? '또는 아래 칸을 길게 눌러 붙여 넣기' : '아래 칸을 길게 눌러 붙여 넣기'}</div>
@@ -61,7 +117,7 @@ export function PasteScreen({ onCancel, onNext, readClipboard, onClipboardText, 
         {/* 단축어는 아이폰 전용(갤럭시는 공유 메뉴로 바로 받음, D3) */}
         {!android && onGuide ? <button type="button" class="btn ghost block" onClick={onGuide} data-testid="opt-guide">단축어 설정 방법 보기</button> : null}
       </div>
-      {text.trim() ? <div class="bottom-cta"><button type="button" class="btn primary l block" onClick={() => onNext(text)} data-testid="paste-next">다음</button></div> : null}
+      {text.trim() && !busy ? <div class="bottom-cta"><button type="button" class="btn primary l block" onClick={() => onNext(text, photoTitle || undefined, photo.kind === 'done')} data-testid="paste-next">다음</button></div> : null}
     </div>
   );
 }

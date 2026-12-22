@@ -49,7 +49,7 @@ import {
   takeImportHash, type Received, type ReceiveChannel,
 } from './import-receive.ts';
 import { buildBook } from './songbook.ts';
-import { isShareQuery, receiveFromShare, takeShareQuery } from './share-target.ts';
+import { isShareQuery, receiveFromShare, takeShareQuery, takeSharedImage } from './share-target.ts';
 import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
@@ -109,7 +109,7 @@ type Screen =
   /** 12. 19. 알아두기(initial = 바로 열 글, back = 돌아갈 화면) */
   | { kind: 'tips'; initial?: string; back?: Screen; backLabel?: string }
   | { kind: 'stage' }
-  | { kind: 'paste' }
+  | { kind: 'paste'; photo?: Blob }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
@@ -437,6 +437,11 @@ export function App() {
   async function checkShare() {
     const shared = takeShareQuery();
     if (!shared) return;
+    // 12-22: 갤럭시에서 사진을 공유함 → 곡 가져오기 화면에서 바로 사진 읽기
+    if (shared.image && !shared.text.trim()) {
+      const img = await takeSharedImage();
+      if (img) { setTab('library'); setScreen({ kind: 'paste', photo: img }); return; }
+    }
     await runReceive(async () => {
       await settingsLoaded.current!.done;
       return receiveFromShare(shared, { personalImport: personalRef.current });
@@ -922,7 +927,9 @@ export function App() {
         void runReceive(() => receivePayload(b.payload, b.channel, { personalImport: true }));
       } : undefined} />;
   } else if (screen.kind === 'paste') {
-    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} onNext={(t) => void runReceive(() => receiveFromPaste(t, { personalImport: personalRef.current }))}
+    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} initialPhoto={screen.photo}
+      readPhoto={(f, p) => import('../ocr/engine.ts').then((m) => m.readSheetPhoto(f, p))}
+      onNext={(t, title, photo) => void runReceive(() => receiveFromPaste(t, { personalImport: personalRef.current, title, photo }))}
       readClipboard={typeof navigator.clipboard?.readText === 'function' ? () => navigator.clipboard.readText() : undefined}
       onClipboardText={(t) => void runReceive(() => receiveFromClipboard(t, { personalImport: personalRef.current }))}
       onGuide={() => setScreen({ kind: 'guide' })} />;

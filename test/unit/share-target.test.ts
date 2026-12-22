@@ -1,4 +1,4 @@
-// 무료판 D3: 갤럭시 공유 메뉴(웹 앱 share_target, GET) → 앱 가져오기. 가사는 모두 가짜 문구.
+// 무료판 D3: 갤럭시 공유 메뉴(웹 앱 share_target, 12-22부터 POST + 서비스 워커) → 앱 가져오기. 가사는 모두 가짜 문구.
 import { describe, it, expect } from 'vitest';
 import { APP_MANIFEST, SHARE_PARAMS } from '../../src/pwa-manifest.ts';
 import { isShareQuery, receiveFromShare, shareToPayload, takeShareQuery } from '../../src/ui/share-target.ts';
@@ -7,11 +7,12 @@ import { failureView, previewSource } from '../../src/ui/import-receive.ts';
 const SHEET = '[C]가나다라 [Am]마바사\n[F]아자차 [G7]카타파\n';
 
 describe('manifest share_target', () => {
-  it('GET으로 제목·글·주소를 앱 시작 주소에 붙여 받는다(서비스 워커 처리 불필요)', () => {
+  it('12-22: POST(multipart)로 제목·글·주소와 사진을 받는다(서비스 워커 public/share-target-sw.js가 시작 주소 쿼리로 넘김)', () => {
     const st = APP_MANIFEST.share_target;
-    expect(st.method).toBe('GET');
-    expect(st.action).toBe('./');
-    expect(st.params).toEqual({ title: SHARE_PARAMS.title, text: SHARE_PARAMS.text, url: SHARE_PARAMS.url });
+    expect(st.method).toBe('POST');
+    expect(st.enctype).toBe('multipart/form-data');
+    expect(st.action).toBe('./share-target');
+    expect(st.params).toEqual({ title: SHARE_PARAMS.title, text: SHARE_PARAMS.text, url: SHARE_PARAMS.url, files: [{ name: SHARE_PARAMS.image, accept: ['image/*'] }] });
     // 기존 manifest 값 유지
     expect(APP_MANIFEST.name).toBe('와썹 우쿨렐레 (Wassup Ukulele)');
     expect(APP_MANIFEST.short_name).toBe('와썹 우쿨렐레');

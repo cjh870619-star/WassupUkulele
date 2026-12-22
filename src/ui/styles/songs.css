@@ -262,3 +262,8 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .hist-finished summary { justify-content: flex-start; }
 .hist-finished summary::after { margin-left: auto; }
 .hist-finished ul { margin-top: 4px; }
+/* 12-22 사진에서 가져오기 진행 표시 */
+.ocr-progress { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--r-m); background: var(--c-surface); font-size: var(--fs-body); }
+.ocr-progress .bar { height: 8px; border-radius: 4px; background: var(--c-line); overflow: hidden; }
+.ocr-progress .bar i { display: block; height: 100%; background: var(--c-accent); transition: width .2s; }
+.ocr-progress small { font-size: var(--fs-caption); color: var(--c-ink-2); }

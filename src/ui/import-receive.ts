@@ -113,7 +113,8 @@ export function takeImportHash(
 }
 
 /** share = 갤럭시 공유 메뉴(무료판 D3, ./share-target.ts) */
-export type ReceiveChannel = 'link' | 'clipboard' | 'paste' | 'share';
+/** photo = 12-22 사진에서 읽어 붙여넣기 칸에서 확인한 글 */
+export type ReceiveChannel = 'link' | 'clipboard' | 'paste' | 'share' | 'photo';
 /**
  * 실패 중 'personal-off'(개인 가져오기 꺼짐)만 retry에 받은 페이로드를 담는다:
  * 설정에서 켠 뒤 같은 내용을 다시 보내지 않고 [다시 가져오기]로 이어 가기 위함(메모리에만, 저장하지 않음).
@@ -152,9 +153,10 @@ export async function receiveFromClipboard(text: unknown, o: ReceiveOptions = {}
 }
 
 /** 붙여넣기 화면 글 → 워커 해석 */
-export async function receiveFromPaste(text: string, o: ReceiveOptions = {}): Promise<Received> {
+export async function receiveFromPaste(text: string, o: ReceiveOptions & { title?: string; photo?: boolean } = {}): Promise<Received> {
   if (isUrlOnlyText(text)) return fail('url-only');
-  return finishReceive(normalizePayload({ v: 1, url: '', title: '', text }), 'paste', o);
+  const { title, photo, ...rest } = o;
+  return finishReceive(normalizePayload({ v: 1, url: '', title: (title ?? '').slice(0, 300), text }), photo ? 'photo' : 'paste', rest);
 }
 
 /**
@@ -169,7 +171,7 @@ export function previewSource(payload: Pick<ImportPayload, 'url'>, channel: Rece
   } catch {
     host = '';
   }
-  const label = host || (channel === 'paste' ? '직접 붙여넣음' : '주소 없음');
+  const label = host || (channel === 'paste' ? '직접 붙여넣음' : channel === 'photo' ? '사진에서 읽음' : '주소 없음');
   const caution = channel === 'link'
     ? '링크로 받은 내용입니다. 내가 보낸 것이 아니면 저장하지 마세요.'
     : channel === 'share'

@@ -20,6 +20,7 @@ export function IconDefs() {
       <symbol id="i-import" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></g></symbol>
       <symbol id="i-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="5.5" y="4.5" width="13" height="16" rx="2.5"/><rect x="9" y="3" width="6" height="3.5" rx="1" fill="var(--ic-fill)"/><path d="M9 11.5h6M9 15.5h4"/></g></symbol>
       <symbol id="i-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></g></symbol>
+      <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></g></symbol>
       <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.6a2.8 2.8 0 1 1 4.6 2.1c-.9.7-1.9 1.2-1.9 2.6"/></g><circle cx="12" cy="17.4" r="1.15" fill="currentColor"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
       <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></symbol>
