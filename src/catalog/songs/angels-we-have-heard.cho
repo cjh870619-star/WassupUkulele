@@ -1,0 +1,21 @@
+{title: Angels We Have Heard on High}
+{lyricist: James Chadwick (1813~1882)}
+{composer: 프랑스 전래 선율(Gloria)}
+{key: C}
+{time: 4/4}
+{tempo: 126}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - F조 4/4 악보를 C조 4/4로, 코드는 C·F·G7
+# 가사: James Chadwick(영어 가사, 1862), 1절·후렴
+{start_of_verse: 1절}
+[C:4]Angels we have [C:4]heard on high,
+[C:4]Sweetly singing [C:4]o'er the plains,
+[C:4]And the mountains [C:4]in reply
+[C:4]Echo back their [C:4]joyous strains.
+{end_of_verse}
+
+{start_of_chorus: 후렴}
+[C:2]Glo[F:2][G7:4][C:2][F:2][G7:4]ria,
+[C:4]in excelsis [C:2]De[G7:2]o, [C:2]Glo[F:2][G7:4]
+[C:2][F:2][G7:4]ria, [C:4]in excelsis [C:2]De[G7:2]
+[C:4]o.
+{end_of_chorus}

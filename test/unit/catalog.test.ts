@@ -1,6 +1,6 @@
 // 무료판 D8: 곡 받기 목록 → 받기 → 라이브러리에 같은 곡, 오프라인(메모리 저장소)에서 받은 곡 열림
 import { describe, it, expect } from 'vitest';
-import { CATALOG, catalogSongId, catalogToSong, filterCatalog, loadCatalogBody, receiveCatalogSong, receivedIds, type CatalogBody } from '../../src/catalog/index.ts';
+import { CATALOG, CATALOG_GROUPS, catalogSongId, catalogToSong, filterCatalog, loadCatalogBody, receiveCatalogSong, receivedIds, type CatalogBody } from '../../src/catalog/index.ts';
 import { songChordNames } from '../../src/ui/songbook.ts';
 import { getMeta, parseChordPro } from '../../src/music/index.ts';
 import { createMemoryStore } from '../../src/store/index.ts';
@@ -31,6 +31,14 @@ describe('곡 받기 목록', () => {
     expect(Number(m.tempo)).toBe(e.bpm);
     expect(songChordNames(body.chordpro)).toEqual(e.chords);
     expect(['public-domain', 'original']).toContain(e.license);
+  });
+
+  it('분류: 모든 곡이 네 분류 중 하나이고, 가사 없는 곡만 연주곡', () => {
+    for (const e of CATALOG) {
+      expect(CATALOG_GROUPS, e.id).toContain(e.group);
+      const lyric = bodyOf(e.id).chordpro.replace(/^[{#].*$/gm, '').replace(/\[[^\]]*\]/g, '').trim();
+      expect(lyric === '', e.id).toBe(e.group === 'inst');
+    }
   });
 
   it('검색: 제목·우리말 이름·지은이', () => {

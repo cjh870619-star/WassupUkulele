@@ -1,0 +1,21 @@
+{title: Camptown Races}
+{lyricist: Stephen Foster (1826~1864)}
+{composer: Stephen Foster (1826~1864)}
+{key: C}
+{time: 4/4}
+{tempo: 144}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - G조 2/4 악보를 C조 4/4로, 코드는 C·G7·F
+# 가사: Stephen Foster(1850), 1절·후렴
+{start_of_verse: 1절}
+[C:4]Camptown ladies [C:4]sing this song,
+[C:2]Doo-dah! [G7:2][C:2]doo-dah! [G7:2]
+[C:4]Camptown racetrack [F:2]five miles [C:2]long,
+[G7:2]Oh, [C:2]doo-dah [C:4]day!
+{end_of_verse}
+
+{start_of_chorus: 후렴}
+[C:4]Goin' to run all [C:4]night!
+[F:4]Goin' to run all [C:4]day!
+[C:4]Bet my money on the [F:2]bobtail [C:2]nag,
+[G7:2]Somebody [C:2]bet on the [C:4]bay.
+{end_of_chorus}

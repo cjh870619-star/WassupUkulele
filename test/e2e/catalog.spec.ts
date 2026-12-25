@@ -15,7 +15,7 @@ test('곡 받기: 목록 → 받기 → 라이브러리에 들어감 → 오프�
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-catalog').click();
   await expect(page.getByTestId('catalog-screen')).toBeVisible();
-  await expect(page.getByTestId('catalog-row')).toHaveCount(17);
+  await expect(page.getByTestId('catalog-row')).toHaveCount(107);
   const row = page.locator('[data-testid="catalog-row"][data-id="maggie"]');
   await expect(row).toContainText('매기의 추억');
   await expect(row).toHaveAttribute('data-received', 'no');
@@ -50,7 +50,13 @@ test('곡 받기: 검색, 받는 데 실패하면 안내', async ({ page }) => {
   await ready(page);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-catalog').click();
+  // 분류를 고르면 그 분류의 곡만 보이고, 찾기와 함께 쓸 수 있다
+  const groups = page.getByTestId('catalog-groups');
+  await groups.getByRole('radio', { name: /연주곡/ }).click();
+  await expect(page.getByTestId('catalog-row')).toHaveCount(8);
   await page.getByTestId('catalog-search').fill('로렐라이');
+  await expect(page.getByTestId('catalog-none')).toContainText('이 분류에는 없습니다');
+  await groups.getByRole('radio', { name: /전체/ }).click();
   await expect(page.getByTestId('catalog-row')).toHaveCount(1);
   await page.getByTestId('catalog-search').fill('없는노래');
   await expect(page.getByTestId('catalog-none')).toBeVisible();

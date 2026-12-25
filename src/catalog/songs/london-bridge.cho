@@ -1,0 +1,14 @@
+{title: London Bridge Is Falling Down}
+{lyricist: 영국 전래 가사(1744년경 출판)}
+{composer: 영국 전래 선율}
+{key: C}
+{time: 4/4}
+{tempo: 120}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - F조 4/4 악보를 C조 4/4로, 코드는 C·G7
+# 가사: 영국 전래 가사(1744년경 출판), 1절
+{start_of_verse: 1절}
+[C:4]London Bridge is [C:4]falling down,
+[G7:4]falling down, [C:4]falling down,
+[G7:4]London Bridge is [C:4]falling down,
+[G7:4]My fair [C:4]lady.
+{end_of_verse}

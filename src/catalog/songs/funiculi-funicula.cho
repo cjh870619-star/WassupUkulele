@@ -1,0 +1,24 @@
+{title: Funiculì, Funiculà}
+{composer: Luigi Denza (1846~1922)}
+{key: F}
+{time: 6/8}
+{tempo: 240}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - F조 6/8 악보 그대로의 조, 코드는 F·C7·Dm·G7·Am·C
+# 가사 없는 연주곡
+{start_of_verse: 첫째 주제}
+[F:6]  [F:6]  [F:3]  [C7:3]  [F:3]  [Dm:3]  [F:6]
+[F:3]  [C7:3]  [F:6]  [F:3]  [C7:3]  [F:6]
+[F:6]  [F:6]  [F:3]  [G7:3]  [Am:3]  [G7:3]
+[Am:6]  [C7:6]  [C7:6]  [C7:6]
+[C7:6]  [F:6]  [F:6]  [F:3]  [Dm:3]
+[F:3]  [Dm:3]  [F:6]  [C7:6]  [C7:6]
+[C7:6]  [C7:6]  [F:6]
+{end_of_verse}
+
+{start_of_chorus: 후렴}
+[C:3]  [G7:3]  [C:3]  [Dm:3]  [F:3]  [G7:3]  [C:6]
+[C:3]  [G7:3]  [C:3]  [Dm:3]  [Dm:6]  [F:6]
+[F:6]  [F:6]  [F:6]  [F:6]
+[F:6]  [G7:6]  [Am:6]  [C7:3]  [F:3]
+[F:6]
+{end_of_chorus}

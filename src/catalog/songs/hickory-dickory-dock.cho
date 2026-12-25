@@ -1,0 +1,14 @@
+{title: Hickory, Dickory, Dock}
+{lyricist: 영국 전래 가사(1744 출판)}
+{composer: 영국 전래 선율}
+{key: C}
+{time: 6/8}
+{tempo: 150}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - F조 6/8 악보를 C조 6/8로, 코드는 C·G7·F
+# 가사: 영국 전래 가사(1744 출판), 1절
+{start_of_verse: 1절}
+[C:3]Hickory, [G7:3]dickory, [C:6]dock, The
+[C:3]mouse ran [G7:3]up the [C:6]clock; The
+[C:6]clock struck one, the [F:6]mouse ran down;
+[G7:6]Hickory, dickory, [C:6]dock.
+{end_of_verse}

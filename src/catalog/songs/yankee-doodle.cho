@@ -1,0 +1,21 @@
+{title: Yankee Doodle}
+{lyricist: 영어 전래 가사}
+{composer: 영미 전래 선율(18세기)}
+{key: C}
+{time: 4/4}
+{tempo: 132}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - A조 2/4 악보를 C조 4/4로, 코드는 C·G7·Am·F
+# 가사: 영어 전래 가사, 1절·후렴
+{start_of_verse: 1절}
+[C:4]Oh, [C:2]Yankee [G7:2]Doodle [C:2]came to [G7:2]town, A
+[C:2]riding [G7:2]on a [C:2]po[G7:2]ny, He
+[C:2]stuck a [G7:2]feather [G7:4]in his hat And
+[G7:2]called it [Am:2]maca[C:4]roni.
+{end_of_verse}
+
+{start_of_chorus: 후렴}
+[F:4]Yankee Doodle, [F:4]keep it up,
+[G7:4]Yankee Doodle [C:4]dandy,
+[F:4]Mind the music [F:4]and the step, And
+[C:2]with the [G7:2]girls be [C:4]handy.
+{end_of_chorus}

@@ -1,0 +1,13 @@
+{title: Pop! Goes the Weasel}
+{composer: 영국 전래 선율(1850년대)}
+{key: C}
+{time: 6/8}
+{tempo: 180}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - G조 6/8 악보를 C조 6/8로, 코드는 C·G7·F
+# 가사 없는 연주곡
+{start_of_verse: 연주}
+[C:3]  [G7:3]  [C:6]  [C:3]  [G7:3]  [C:6]
+[C:3]  [G7:3]  [C:6]  [F:3]  [G7:3]  [C:6]
+[F:6]  [G7:6]  [C:3]  [F:3]  [G7:3]  [C:3]
+[F:6]  [F:6]  [F:3]  [G7:3]  [C:6]
+{end_of_verse}

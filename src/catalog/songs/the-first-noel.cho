@@ -1,0 +1,23 @@
+{title: The First Noel}
+{lyricist: 영국 전래 가사(1823·1833 출판)}
+{composer: 영국 전래 선율}
+{key: C}
+{time: 3/4}
+{tempo: 104}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - D조 3/4 악보를 C조 3/4로, 코드는 C·G7·Am·F
+# 가사: 영국 전래 가사(1823·1833 출판), 1절·후렴
+{start_of_verse: 1절}
+[C:3]The [C:3]first No[G7:3]el the
+[Am:3]angel did [G7:3]say, Was to
+[Am:3]certain poor [G7:3]shepherds in
+[C:3]fields as they [C:3]lay; In
+[C:3]fields where [G7:3]they lay
+[Am:3]keeping their [G7:3]sheep, On a
+[Am:3]cold winter's [G7:3]night that
+[C:3]was so [C:3]deep. No
+{end_of_verse}
+
+{start_of_chorus: 후렴}
+[C:3]el, No[C:3]el, No[F:3]el, No[C:3]el,
+[F:3]Born is the [G7:3]King of [C:3]Isra[C:3]el.
+{end_of_chorus}

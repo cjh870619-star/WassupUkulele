@@ -1,0 +1,16 @@
+{title: A, a, a, der Winter, der ist da}
+{lyricist: 독일 전래 가사(1893년 이전, Hoffmann von Fallersleben 작사로 적은 자료도 있음)}
+{composer: 독일 전래 선율}
+{key: C}
+{time: 4/4}
+{tempo: 120}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - G조 2/4 악보를 C조 4/4로, 코드는 C·G7·F
+# 가사: 독일 전래 가사(1893년 이전, Hoffmann von Fallersleben 작사로 적은 자료도 있음), 1절
+{start_of_verse: 1절}
+[C:2]A, [G7:2]a, [C:2]a, [G7:2]der
+[C:2]Winter, [G7:2]der ist [C:4]da!
+[C:2]Herbst und [F:2]Sommer [C:2]sind ver[G7:2]gangen,
+[C:2]Winter, [F:2]der hat [C:2]ange[G7:2]fangen.
+[C:2]A, [F:2]a, [G7:4]a, der
+[C:2]Winter, [G7:2]der ist [C:4]da!
+{end_of_verse}
