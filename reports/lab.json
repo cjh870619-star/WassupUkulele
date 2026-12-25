@@ -1,0 +1,1974 @@
+{
+ "seeds": "10000~",
+ "performances": 4450,
+ "pass": true,
+ "elapsedSec": 474,
+ "scenes": {
+  "timing:steady": {
+   "label": "또박또박 치는 연주",
+   "total": 4800,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 0,
+    "falseBad": 0,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 4.22,
+   "delayP50Ms": 211.22,
+   "delayP95Ms": 220.84,
+   "chord": {
+    "match": 2758,
+    "mismatch": 0,
+    "uncertain": 0
+   },
+   "worst": []
+  },
+  "timing:sloppy": {
+   "label": "박자가 많이 흔들리는 연주",
+   "total": 4800,
+   "wrong": 2,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 1,
+    "falseBad": 0,
+    "falseOk": 1,
+    "swapped": 0
+   },
+   "errP95Ms": 4.32,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 250.05,
+   "chord": {
+    "match": 2869,
+    "mismatch": 0,
+    "uncertain": 0
+   },
+   "worst": [
+    {
+     "seed": 10011,
+     "wrong": 1,
+     "desc": "141BPM 44100Hz lowG 세기-5dB",
+     "first": [
+      {
+       "beat": 9,
+       "want": "missed",
+       "got": "early",
+       "offMs": null,
+       "gotMs": -192
+      }
+     ]
+    },
+    {
+     "seed": 10139,
+     "wrong": 1,
+     "desc": "160BPM 44100Hz lowG 세기-2dB 울림",
+     "first": [
+      {
+       "beat": 11,
+       "want": "late",
+       "got": "ok",
+       "offMs": 135,
+       "gotMs": -49
+      }
+     ]
+    }
+   ]
+  },
+  "timing:drift": {
+   "label": "점점 빨라지거나 느려지는 연주",
+   "total": 4800,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 0,
+    "falseBad": 0,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 4.18,
+   "delayP50Ms": 212.67,
+   "delayP95Ms": 271.27,
+   "chord": {
+    "match": 2699,
+    "mismatch": 0,
+    "uncertain": 0
+   },
+   "worst": []
+  },
+  "timing:accents": {
+   "label": "첫 박만 세고 나머지는 약한 연주",
+   "total": 4800,
+   "wrong": 26,
+   "wrongPct": 0.5,
+   "limitPct": 2,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 24,
+    "ghost": 1,
+    "falseBad": 0,
+    "falseOk": 1,
+    "swapped": 0
+   },
+   "errP95Ms": 3.82,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 222.83,
+   "chord": {
+    "match": 3059,
+    "mismatch": 0,
+    "uncertain": 0
+   },
+   "worst": [
+    {
+     "seed": 10004,
+     "wrong": 2,
+     "desc": "135BPM 48000Hz lowG 세기-7dB 울림",
+     "first": [
+      {
+       "beat": 5,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 19,
+       "gotMs": null
+      },
+      {
+       "beat": 13,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -6,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10025,
+     "wrong": 2,
+     "desc": "140BPM 44100Hz lowG 세기-6dB",
+     "first": [
+      {
+       "beat": 5,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 3,
+       "gotMs": null
+      },
+      {
+       "beat": 21,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -11,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10028,
+     "wrong": 2,
+     "desc": "126BPM 48000Hz standard 세기-5dB",
+     "first": [
+      {
+       "beat": 5,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 15,
+       "gotMs": null
+      },
+      {
+       "beat": 17,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -3,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10129,
+     "wrong": 2,
+     "desc": "109BPM 44100Hz standard 세기-10dB",
+     "first": [
+      {
+       "beat": 9,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -9,
+       "gotMs": null
+      },
+      {
+       "beat": 17,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -27,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10143,
+     "wrong": 2,
+     "desc": "124BPM 44100Hz standard 세기-10dB",
+     "first": [
+      {
+       "beat": 1,
+       "want": "missed",
+       "got": "early",
+       "offMs": null,
+       "gotMs": -163
+      },
+      {
+       "beat": 5,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 4,
+       "gotMs": null
+      }
+     ]
+    }
+   ]
+  },
+  "timing:soft": {
+   "label": "아주 작게 치는 연주",
+   "total": 4800,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 0,
+    "falseBad": 0,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 4.14,
+   "delayP50Ms": 211.41,
+   "delayP95Ms": 222.83,
+   "chord": {
+    "match": 2927,
+    "mismatch": 0,
+    "uncertain": 0
+   },
+   "worst": []
+  },
+  "timing:roll": {
+   "label": "엄지로 천천히 훑는 연주",
+   "total": 4800,
+   "wrong": 6,
+   "wrongPct": 0.1,
+   "limitPct": 2,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 3,
+    "falseBad": 3,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 4.68,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 222.83,
+   "chord": {
+    "match": 2752,
+    "mismatch": 28,
+    "uncertain": 146
+   },
+   "worst": [
+    {
+     "seed": 10000,
+     "wrong": 1,
+     "desc": "136BPM 48000Hz lowG 세기-5dB 울림",
+     "first": [
+      {
+       "beat": 19,
+       "want": "missed",
+       "got": "early",
+       "offMs": null,
+       "gotMs": -162
+      }
+     ]
+    },
+    {
+     "seed": 10114,
+     "wrong": 1,
+     "desc": "141BPM 48000Hz standard 세기-8dB",
+     "first": [
+      {
+       "beat": 25,
+       "want": "missed",
+       "got": "early",
+       "offMs": null,
+       "gotMs": -154
+      }
+     ]
+    },
+    {
+     "seed": 10119,
+     "wrong": 1,
+     "desc": "162BPM 44100Hz standard 세기-7dB",
+     "first": [
+      {
+       "beat": 25,
+       "want": "late/ok",
+       "got": "early",
+       "offMs": 3,
+       "gotMs": -143
+      }
+     ]
+    },
+    {
+     "seed": 10125,
+     "wrong": 1,
+     "desc": "165BPM 44100Hz lowG 세기-5dB",
+     "first": [
+      {
+       "beat": 3,
+       "want": "late/ok",
+       "got": "early",
+       "offMs": 16,
+       "gotMs": -130
+      }
+     ]
+    },
+    {
+     "seed": 10141,
+     "wrong": 1,
+     "desc": "155BPM 44100Hz standard 세기-5dB 울림",
+     "first": [
+      {
+       "beat": 27,
+       "want": "ok",
+       "got": "early",
+       "offMs": -42,
+       "gotMs": -184
+      }
+     ]
+    }
+   ]
+  },
+  "timing:rollearly": {
+   "label": "천천히 훑으며 일찍 치는 연주",
+   "total": 4800,
+   "wrong": 105,
+   "wrongPct": 2.2,
+   "limitPct": 5,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 0,
+    "falseBad": 2,
+    "falseOk": 103,
+    "swapped": 0
+   },
+   "errP95Ms": 6.5,
+   "delayP50Ms": 244.06,
+   "delayP95Ms": 314,
+   "chord": {
+    "match": 2907,
+    "mismatch": 19,
+    "uncertain": 96
+   },
+   "worst": [
+    {
+     "seed": 10047,
+     "wrong": 5,
+     "desc": "158BPM 44100Hz lowG 세기-1dB 울림",
+     "first": [
+      {
+       "beat": 4,
+       "want": "early",
+       "got": "ok",
+       "offMs": -135,
+       "gotMs": -43
+      },
+      {
+       "beat": 5,
+       "want": "early",
+       "got": "ok",
+       "offMs": -109,
+       "gotMs": -44
+      },
+      {
+       "beat": 11,
+       "want": "early",
+       "got": "ok",
+       "offMs": -105,
+       "gotMs": -34
+      }
+     ]
+    },
+    {
+     "seed": 10000,
+     "wrong": 4,
+     "desc": "157BPM 48000Hz lowG 세기-10dB 울림",
+     "first": [
+      {
+       "beat": 8,
+       "want": "early",
+       "got": "ok",
+       "offMs": -104,
+       "gotMs": -36
+      },
+      {
+       "beat": 11,
+       "want": "early",
+       "got": "ok",
+       "offMs": -112,
+       "gotMs": -74
+      },
+      {
+       "beat": 28,
+       "want": "early",
+       "got": "ok",
+       "offMs": -129,
+       "gotMs": -60
+      }
+     ]
+    },
+    {
+     "seed": 10021,
+     "wrong": 4,
+     "desc": "162BPM 44100Hz standard 세기-11dB 울림",
+     "first": [
+      {
+       "beat": 6,
+       "want": "early",
+       "got": "ok",
+       "offMs": -100,
+       "gotMs": -37
+      },
+      {
+       "beat": 7,
+       "want": "early",
+       "got": "ok",
+       "offMs": -110,
+       "gotMs": 39
+      },
+      {
+       "beat": 17,
+       "want": "early",
+       "got": "ok",
+       "offMs": -133,
+       "gotMs": -36
+      }
+     ]
+    },
+    {
+     "seed": 10024,
+     "wrong": 4,
+     "desc": "144BPM 48000Hz lowG 세기-2dB 울림",
+     "first": [
+      {
+       "beat": 2,
+       "want": "ok",
+       "got": "late",
+       "offMs": -2,
+       "gotMs": 85
+      },
+      {
+       "beat": 16,
+       "want": "early",
+       "got": "ok",
+       "offMs": -136,
+       "gotMs": -53
+      },
+      {
+       "beat": 19,
+       "want": "early",
+       "got": "ok",
+       "offMs": -138,
+       "gotMs": -54
+      }
+     ]
+    },
+    {
+     "seed": 10027,
+     "wrong": 4,
+     "desc": "163BPM 44100Hz standard 세기-5dB",
+     "first": [
+      {
+       "beat": 10,
+       "want": "ok",
+       "got": "early",
+       "offMs": -14,
+       "gotMs": -112
+      },
+      {
+       "beat": 12,
+       "want": "early",
+       "got": "ok",
+       "offMs": -116,
+       "gotMs": -27
+      },
+      {
+       "beat": 27,
+       "want": "early",
+       "got": "ok",
+       "offMs": -127,
+       "gotMs": -55
+      }
+     ]
+    }
+   ]
+  },
+  "timing:upstroke": {
+   "label": "박 사이에 업 스트로크를 넣는 연주",
+   "total": 4800,
+   "wrong": 3,
+   "wrongPct": 0.1,
+   "limitPct": 2,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 1,
+    "falseBad": 2,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 4.03,
+   "delayP50Ms": 211.41,
+   "delayP95Ms": 231.67,
+   "chord": {
+    "match": 4495,
+    "mismatch": 1,
+    "uncertain": 1
+   },
+   "worst": [
+    {
+     "seed": 10004,
+     "wrong": 1,
+     "desc": "120BPM 48000Hz lowG 세기-2dB",
+     "first": [
+      {
+       "beat": 3,
+       "want": "early/ok",
+       "got": "late",
+       "offMs": -109,
+       "gotMs": 242
+      }
+     ]
+    },
+    {
+     "seed": 10075,
+     "wrong": 1,
+     "desc": "79BPM 44100Hz standard 세기-10dB",
+     "first": [
+      {
+       "beat": 11,
+       "want": "ok",
+       "got": "early",
+       "offMs": -11,
+       "gotMs": -376
+      }
+     ]
+    },
+    {
+     "seed": 10083,
+     "wrong": 1,
+     "desc": "88BPM 44100Hz standard 세기-6dB",
+     "first": [
+      {
+       "beat": 7,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": -75
+      }
+     ]
+    }
+   ]
+  },
+  "timing:swing": {
+   "label": "업 스트로크를 뒤로 미는 셔플 연주",
+   "total": 4800,
+   "wrong": 74,
+   "wrongPct": 1.5,
+   "limitPct": 2,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 0,
+    "falseBad": 74,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 6.35,
+   "delayP50Ms": 212.4,
+   "delayP95Ms": 430,
+   "chord": {
+    "match": 4487,
+    "mismatch": 24,
+    "uncertain": 14
+   },
+   "worst": [
+    {
+     "seed": 10077,
+     "wrong": 5,
+     "desc": "119BPM 44100Hz standard 세기-0dB 울림",
+     "first": [
+      {
+       "beat": 5,
+       "want": "ok",
+       "got": "early",
+       "offMs": -15,
+       "gotMs": -155
+      },
+      {
+       "beat": 10,
+       "want": "ok",
+       "got": "early",
+       "offMs": -8,
+       "gotMs": -119
+      },
+      {
+       "beat": 19,
+       "want": "ok",
+       "got": "early",
+       "offMs": -12,
+       "gotMs": -154
+      }
+     ]
+    },
+    {
+     "seed": 10037,
+     "wrong": 4,
+     "desc": "117BPM 44100Hz standard 세기-0dB",
+     "first": [
+      {
+       "beat": 1,
+       "want": "ok",
+       "got": "early",
+       "offMs": -54,
+       "gotMs": -144
+      },
+      {
+       "beat": 19,
+       "want": "ok",
+       "got": "early",
+       "offMs": -32,
+       "gotMs": -177
+      },
+      {
+       "beat": 27,
+       "want": "ok",
+       "got": "early",
+       "offMs": -16,
+       "gotMs": -146
+      }
+     ]
+    },
+    {
+     "seed": 10062,
+     "wrong": 4,
+     "desc": "109BPM 48000Hz standard 세기-10dB 울림",
+     "first": [
+      {
+       "beat": 9,
+       "want": "ok",
+       "got": "early",
+       "offMs": 2,
+       "gotMs": -194
+      },
+      {
+       "beat": 18,
+       "want": "ok",
+       "got": "early",
+       "offMs": -20,
+       "gotMs": -163
+      },
+      {
+       "beat": 20,
+       "want": "ok",
+       "got": "early",
+       "offMs": -53,
+       "gotMs": -174
+      }
+     ]
+    },
+    {
+     "seed": 10089,
+     "wrong": 4,
+     "desc": "113BPM 44100Hz lowG 세기-7dB 울림",
+     "first": [
+      {
+       "beat": 19,
+       "want": "ok",
+       "got": "early",
+       "offMs": -8,
+       "gotMs": -151
+      },
+      {
+       "beat": 23,
+       "want": "ok",
+       "got": "early",
+       "offMs": 2,
+       "gotMs": -146
+      },
+      {
+       "beat": 28,
+       "want": "ok",
+       "got": "early",
+       "offMs": -4,
+       "gotMs": -141
+      }
+     ]
+    },
+    {
+     "seed": 10014,
+     "wrong": 3,
+     "desc": "107BPM 48000Hz lowG 세기-9dB 울림",
+     "first": [
+      {
+       "beat": 6,
+       "want": "ok",
+       "got": "early",
+       "offMs": -45,
+       "gotMs": -158
+      },
+      {
+       "beat": 7,
+       "want": "ok",
+       "got": "early",
+       "offMs": -59,
+       "gotMs": -178
+      },
+      {
+       "beat": 10,
+       "want": "ok",
+       "got": "early",
+       "offMs": -62,
+       "gotMs": -154
+      }
+     ]
+    }
+   ]
+  },
+  "timing:touch": {
+   "label": "박 직전에 줄이나 몸통을 건드리는 연주",
+   "total": 4800,
+   "wrong": 158,
+   "wrongPct": 3.3,
+   "limitPct": 5,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 7,
+    "falseBad": 74,
+    "falseOk": 73,
+    "swapped": 4
+   },
+   "errP95Ms": 90.64,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 223.02,
+   "chord": {
+    "match": 2674,
+    "mismatch": 45,
+    "uncertain": 28
+   },
+   "worst": [
+    {
+     "seed": 10030,
+     "wrong": 4,
+     "desc": "46BPM 48000Hz standard 세기-7dB 울림",
+     "first": [
+      {
+       "beat": 6,
+       "want": "ok",
+       "got": "early",
+       "offMs": -37,
+       "gotMs": -173
+      },
+      {
+       "beat": 10,
+       "want": "late",
+       "got": "ok",
+       "offMs": 121,
+       "gotMs": -21
+      },
+      {
+       "beat": 23,
+       "want": "ok",
+       "got": "early",
+       "offMs": -4,
+       "gotMs": -122
+      }
+     ]
+    },
+    {
+     "seed": 10121,
+     "wrong": 4,
+     "desc": "79BPM 44100Hz standard 세기-4dB",
+     "first": [
+      {
+       "beat": 7,
+       "want": "ok",
+       "got": "early",
+       "offMs": -16,
+       "gotMs": -163
+      },
+      {
+       "beat": 20,
+       "want": "late",
+       "got": "ok",
+       "offMs": 97,
+       "gotMs": -34
+      },
+      {
+       "beat": 22,
+       "want": "ok",
+       "got": "early",
+       "offMs": -26,
+       "gotMs": -152
+      }
+     ]
+    },
+    {
+     "seed": 10019,
+     "wrong": 3,
+     "desc": "63BPM 44100Hz standard 세기-2dB 울림",
+     "first": [
+      {
+       "beat": 11,
+       "want": "ok",
+       "got": "early",
+       "offMs": 18,
+       "gotMs": -93
+      },
+      {
+       "beat": 28,
+       "want": "late",
+       "got": "ok",
+       "offMs": 169,
+       "gotMs": 15
+      },
+      {
+       "beat": 30,
+       "want": "late",
+       "got": "ok",
+       "offMs": 138,
+       "gotMs": -50
+      }
+     ]
+    },
+    {
+     "seed": 10029,
+     "wrong": 3,
+     "desc": "103BPM 44100Hz lowG 세기-8dB 울림",
+     "first": [
+      {
+       "beat": 11,
+       "want": "late",
+       "got": "ok",
+       "offMs": 143,
+       "gotMs": -39
+      },
+      {
+       "beat": 12,
+       "want": "late",
+       "got": "ok",
+       "offMs": 147,
+       "gotMs": 50
+      },
+      {
+       "beat": 28,
+       "want": "ok",
+       "got": "early",
+       "offMs": 18,
+       "gotMs": -112
+      }
+     ]
+    },
+    {
+     "seed": 10037,
+     "wrong": 3,
+     "desc": "111BPM 44100Hz standard 세기-3dB 울림",
+     "first": [
+      {
+       "beat": 12,
+       "want": "late",
+       "got": "ok",
+       "offMs": 127,
+       "gotMs": -39
+      },
+      {
+       "beat": 20,
+       "want": "ok",
+       "got": "early",
+       "offMs": -18,
+       "gotMs": -126
+      },
+      {
+       "beat": 30,
+       "want": "ok",
+       "got": "early",
+       "offMs": -11,
+       "gotMs": -140
+      }
+     ]
+    }
+   ]
+  },
+  "timing:chuck": {
+   "label": "짧게 끊어 치는 연주",
+   "total": 4800,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 0,
+    "falseBad": 0,
+    "falseOk": 0,
+    "swapped": 0
+   },
+   "errP95Ms": 0,
+   "delayP50Ms": 211.22,
+   "delayP95Ms": 222.83,
+   "chord": {
+    "match": 2858,
+    "mismatch": 0,
+    "uncertain": 1
+   },
+   "worst": []
+  },
+  "timing:speaker": {
+   "label": "메트로놈 소리가 스피커로 섞이는 연주",
+   "total": 4800,
+   "wrong": 11,
+   "wrongPct": 0.2,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 4,
+    "falseBad": 0,
+    "falseOk": 7,
+    "swapped": 0
+   },
+   "errP95Ms": 5.29,
+   "delayP50Ms": 211.41,
+   "delayP95Ms": 222.02,
+   "chord": {
+    "match": 2907,
+    "mismatch": 0,
+    "uncertain": 0
+   },
+   "worst": [
+    {
+     "seed": 10003,
+     "wrong": 2,
+     "desc": "105BPM 44100Hz standard 세기-11dB 클릭-2dB 울림",
+     "first": [
+      {
+       "beat": 8,
+       "want": "early",
+       "got": "ok",
+       "offMs": -153,
+       "gotMs": 1
+      },
+      {
+       "beat": 31,
+       "want": "missed",
+       "got": "late",
+       "offMs": null,
+       "gotMs": 81
+      }
+     ]
+    },
+    {
+     "seed": 10029,
+     "wrong": 2,
+     "desc": "158BPM 44100Hz standard 세기-5dB 클릭-5dB",
+     "first": [
+      {
+       "beat": 9,
+       "want": "late",
+       "got": "ok",
+       "offMs": 137,
+       "gotMs": 3
+      },
+      {
+       "beat": 29,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": -5
+      }
+     ]
+    },
+    {
+     "seed": 10136,
+     "wrong": 2,
+     "desc": "154BPM 48000Hz standard 세기-4dB 클릭-11dB",
+     "first": [
+      {
+       "beat": 2,
+       "want": "missed",
+       "got": "early",
+       "offMs": null,
+       "gotMs": -167
+      },
+      {
+       "beat": 25,
+       "want": "early",
+       "got": "ok",
+       "offMs": -140,
+       "gotMs": 13
+      }
+     ]
+    },
+    {
+     "seed": 10039,
+     "wrong": 1,
+     "desc": "125BPM 44100Hz standard 세기-2dB 클릭-5dB 울림",
+     "first": [
+      {
+       "beat": 26,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": 2
+      }
+     ]
+    },
+    {
+     "seed": 10048,
+     "wrong": 1,
+     "desc": "105BPM 48000Hz standard 세기-10dB 클릭-9dB",
+     "first": [
+      {
+       "beat": 14,
+       "want": "early",
+       "got": "ok",
+       "offMs": -144,
+       "gotMs": 25
+      }
+     ]
+    }
+   ]
+  },
+  "timing:speakerup": {
+   "label": "스피커 소리와 업 스트로크가 함께 있는 연주",
+   "total": 4800,
+   "wrong": 27,
+   "wrongPct": 0.6,
+   "limitPct": 2,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 4,
+    "falseBad": 15,
+    "falseOk": 7,
+    "swapped": 1
+   },
+   "errP95Ms": 5.48,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 250.05,
+   "chord": {
+    "match": 4521,
+    "mismatch": 5,
+    "uncertain": 2
+   },
+   "worst": [
+    {
+     "seed": 10080,
+     "wrong": 2,
+     "desc": "53BPM 48000Hz lowG 세기-9dB 클릭-1dB 울림",
+     "first": [
+      {
+       "beat": 0,
+       "want": "late",
+       "got": "ok",
+       "offMs": 150,
+       "gotMs": 49
+      },
+      {
+       "beat": 21,
+       "want": "ok",
+       "got": "early",
+       "offMs": 3,
+       "gotMs": -535
+      }
+     ]
+    },
+    {
+     "seed": 10107,
+     "wrong": 2,
+     "desc": "111BPM 44100Hz standard 세기-2dB 클릭-5dB 울림",
+     "first": [
+      {
+       "beat": 4,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": 1
+      },
+      {
+       "beat": 16,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": 1
+      }
+     ]
+    },
+    {
+     "seed": 10119,
+     "wrong": 2,
+     "desc": "105BPM 44100Hz lowG 세기-11dB 클릭-14dB",
+     "first": [
+      {
+       "beat": 7,
+       "want": "late",
+       "got": "ok",
+       "offMs": 130,
+       "gotMs": 1
+      },
+      {
+       "beat": 11,
+       "want": "late",
+       "got": "ok",
+       "offMs": 133,
+       "gotMs": 5
+      }
+     ]
+    },
+    {
+     "seed": 10134,
+     "wrong": 2,
+     "desc": "118BPM 48000Hz lowG 세기-7dB 클릭-7dB 울림",
+     "first": [
+      {
+       "beat": 3,
+       "want": "ok",
+       "got": "early",
+       "offMs": -3,
+       "gotMs": -249
+      },
+      {
+       "beat": 8,
+       "want": "ok",
+       "got": "early",
+       "offMs": 21,
+       "gotMs": -205
+      }
+     ]
+    },
+    {
+     "seed": 10011,
+     "wrong": 1,
+     "desc": "93BPM 44100Hz standard 세기-11dB 클릭-4dB",
+     "first": [
+      {
+       "beat": 25,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": 1
+      }
+     ]
+    }
+   ]
+  },
+  "timing:singing": {
+   "label": "노래하면서 치는 연주",
+   "total": 4800,
+   "wrong": 70,
+   "wrongPct": 1.5,
+   "limitPct": 4,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 0,
+    "ghost": 52,
+    "falseBad": 3,
+    "falseOk": 10,
+    "swapped": 5
+   },
+   "errP95Ms": 6.33,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 222.83,
+   "chord": {
+    "match": 2556,
+    "mismatch": 226,
+    "uncertain": 129
+   },
+   "worst": [
+    {
+     "seed": 10004,
+     "wrong": 2,
+     "desc": "137BPM 48000Hz standard 세기-4dB singing SNR3 울림",
+     "first": [
+      {
+       "beat": 9,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": 8
+      },
+      {
+       "beat": 17,
+       "want": "late",
+       "got": "ok",
+       "offMs": 117,
+       "gotMs": -17
+      }
+     ]
+    },
+    {
+     "seed": 10017,
+     "wrong": 2,
+     "desc": "130BPM 44100Hz standard 세기-7dB singing SNR8 울림",
+     "first": [
+      {
+       "beat": 10,
+       "want": "ok",
+       "got": "early",
+       "offMs": -68,
+       "gotMs": -91
+      },
+      {
+       "beat": 28,
+       "want": "missed",
+       "got": "late",
+       "offMs": null,
+       "gotMs": 151
+      }
+     ]
+    },
+    {
+     "seed": 10020,
+     "wrong": 2,
+     "desc": "103BPM 48000Hz lowG 세기-12dB singing SNR14 울림",
+     "first": [
+      {
+       "beat": 0,
+       "want": "late",
+       "got": "ok",
+       "offMs": 121,
+       "gotMs": 32
+      },
+      {
+       "beat": 4,
+       "want": "missed",
+       "got": "late",
+       "offMs": null,
+       "gotMs": 221
+      }
+     ]
+    },
+    {
+     "seed": 10027,
+     "wrong": 2,
+     "desc": "150BPM 44100Hz lowG 세기-11dB singing SNR3",
+     "first": [
+      {
+       "beat": 11,
+       "want": "late",
+       "got": "early",
+       "offMs": 144,
+       "gotMs": -86
+      },
+      {
+       "beat": 26,
+       "want": "missed",
+       "got": "late",
+       "offMs": null,
+       "gotMs": 191
+      }
+     ]
+    },
+    {
+     "seed": 10030,
+     "wrong": 2,
+     "desc": "132BPM 48000Hz standard 세기-5dB singing SNR12",
+     "first": [
+      {
+       "beat": 0,
+       "want": "missed",
+       "got": "early",
+       "offMs": null,
+       "gotMs": -97
+      },
+      {
+       "beat": 5,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": -39
+      }
+     ]
+    }
+   ]
+  },
+  "timing:noisy": {
+   "label": "사람 말소리나 선풍기가 있는 방",
+   "total": 4800,
+   "wrong": 63,
+   "wrongPct": 1.3,
+   "limitPct": 5,
+   "pass": true,
+   "performances": 150,
+   "kinds": {
+    "lost": 39,
+    "ghost": 17,
+    "falseBad": 1,
+    "falseOk": 6,
+    "swapped": 0
+   },
+   "errP95Ms": 3.75,
+   "delayP50Ms": 211.67,
+   "delayP95Ms": 222.83,
+   "chord": {
+    "match": 2933,
+    "mismatch": 4,
+    "uncertain": 20
+   },
+   "worst": [
+    {
+     "seed": 10052,
+     "wrong": 7,
+     "desc": "91BPM 48000Hz standard 세기-6dB fan SNR11 울림",
+     "first": [
+      {
+       "beat": 2,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 5,
+       "gotMs": null
+      },
+      {
+       "beat": 7,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -52,
+       "gotMs": null
+      },
+      {
+       "beat": 9,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 5,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10020,
+     "wrong": 4,
+     "desc": "166BPM 48000Hz standard 세기-3dB fan SNR14 울림",
+     "first": [
+      {
+       "beat": 1,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 2,
+       "gotMs": null
+      },
+      {
+       "beat": 11,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -7,
+       "gotMs": null
+      },
+      {
+       "beat": 26,
+       "want": "early/ok",
+       "got": "missed",
+       "offMs": -116,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10023,
+     "wrong": 4,
+     "desc": "129BPM 44100Hz standard 세기-0dB fan SNR14 울림",
+     "first": [
+      {
+       "beat": 14,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -54,
+       "gotMs": null
+      },
+      {
+       "beat": 18,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 0,
+       "gotMs": null
+      },
+      {
+       "beat": 26,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 3,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10088,
+     "wrong": 4,
+     "desc": "116BPM 48000Hz standard 세기-11dB fan SNR16 울림",
+     "first": [
+      {
+       "beat": 9,
+       "want": "ok",
+       "got": "missed",
+       "offMs": 33,
+       "gotMs": null
+      },
+      {
+       "beat": 15,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -18,
+       "gotMs": null
+      },
+      {
+       "beat": 22,
+       "want": "ok",
+       "got": "missed",
+       "offMs": -15,
+       "gotMs": null
+      }
+     ]
+    },
+    {
+     "seed": 10003,
+     "wrong": 3,
+     "desc": "123BPM 44100Hz standard 세기-11dB babble SNR13",
+     "first": [
+      {
+       "beat": 4,
+       "want": "missed",
+       "got": "ok",
+       "offMs": null,
+       "gotMs": -1
+      },
+      {
+       "beat": 23,
+       "want": "missed",
+       "got": "late",
+       "offMs": null,
+       "gotMs": 129
+      },
+      {
+       "beat": 28,
+       "want": "missed",
+       "got": "late",
+       "offMs": null,
+       "gotMs": 133
+      }
+     ]
+    }
+   ]
+  },
+  "tuner:single": {
+   "label": "한 줄을 한 번 튕김",
+   "total": 200,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 1.11,
+   "respP95Sec": 0.09,
+   "worst": []
+  },
+  "tuner:repeat": {
+   "label": "한 줄을 여러 번 다시 튕김",
+   "total": 1000,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 0.98,
+   "respP95Sec": 0.08,
+   "worst": []
+  },
+  "tuner:turning": {
+   "label": "튕기고 줄감개를 돌림",
+   "total": 200,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 0.79,
+   "respP95Sec": 0.09,
+   "worst": []
+  },
+  "tuner:detuned": {
+   "label": "반음 넘게 풀리거나 감긴 줄",
+   "total": 200,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 2,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 1.12,
+   "respP95Sec": 0.51,
+   "worst": []
+  },
+  "tuner:walk": {
+   "label": "네 줄을 차례로 튕김",
+   "total": 800,
+   "wrong": 4,
+   "wrongPct": 0.5,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 4,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 1.05,
+   "respP95Sec": 0.11,
+   "worst": [
+    {
+     "seed": 10002,
+     "desc": "44100Hz standard A4=440 4번줄+1@0.68 3번줄-29@1.88 2번줄+11@2.88 1번줄+1@4.08 세기-9dB",
+     "fails": [
+      "wrongValue: 2번 줄 최대 5.1센트 틀림(3번)"
+     ]
+    },
+    {
+     "seed": 10142,
+     "desc": "48000Hz standard A4=435 4번줄+19@0.42 3번줄-8@1.44 2번줄+27@2.85 1번줄+20@4.21 세기-2dB",
+     "fails": [
+      "wrongValue: 2번 줄 최대 6.7센트 틀림(3번)"
+     ]
+    },
+    {
+     "seed": 10192,
+     "desc": "44100Hz lowG A4=440 4번줄-28@0.63 3번줄-23@1.82 2번줄-5@3.19 1번줄+5@4.25 세기-2dB",
+     "fails": [
+      "wrongValue: 3번 줄 최대 5.4센트 틀림(4번)"
+     ]
+    },
+    {
+     "seed": 10198,
+     "desc": "44100Hz standard A4=440 4번줄+24@0.38 3번줄-10@1.68 2번줄+35@2.73 1번줄+21@4.30 세기-4dB",
+     "fails": [
+      "wrongValue: 2번 줄 최대 8.1센트 틀림(4번)"
+     ]
+    }
+   ]
+  },
+  "tuner:soft": {
+   "label": "아주 작게 튕김",
+   "total": 200,
+   "wrong": 5,
+   "wrongPct": 2.5,
+   "limitPct": 4,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 0,
+    "noReading": 5,
+    "falseReading": 0
+   },
+   "errP95Cents": 1.3,
+   "respP95Sec": 0.11,
+   "worst": [
+    {
+     "seed": 10032,
+     "desc": "44100Hz standard A4=440 3번줄+43@0.71 세기-39dB",
+     "fails": [
+      "noReading: 3번 줄 값 없음"
+     ]
+    },
+    {
+     "seed": 10067,
+     "desc": "44100Hz standard A4=434 3번줄+17@0.33 세기-38dB",
+     "fails": [
+      "noReading: 3번 줄 값 없음"
+     ]
+    },
+    {
+     "seed": 10089,
+     "desc": "48000Hz standard A4=438 4번줄+21@0.42 세기-39dB",
+     "fails": [
+      "noReading: 4번 줄 값 없음"
+     ]
+    },
+    {
+     "seed": 10107,
+     "desc": "44100Hz lowG A4=437 4번줄-14@0.73 세기-37dB",
+     "fails": [
+      "noReading: 4번 줄 값 없음"
+     ]
+    },
+    {
+     "seed": 10118,
+     "desc": "48000Hz standard A4=440 4번줄+21@0.41 세기-38dB",
+     "fails": [
+      "noReading: 4번 줄 값 없음"
+     ]
+    }
+   ]
+  },
+  "tuner:noisy": {
+   "label": "말소리·선풍기·전기 잡음 속에서 튕김",
+   "total": 200,
+   "wrong": 20,
+   "wrongPct": 10,
+   "limitPct": 12,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 10,
+    "wrongValue": 10,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 2.61,
+   "respP95Sec": 0.1,
+   "worst": [
+    {
+     "seed": 10013,
+     "desc": "48000Hz standard A4=440 2번줄-17@0.57 세기-10dB babble",
+     "fails": [
+      "wrongString: 2번 줄을 3번 줄 -242센트로(38번)"
+     ]
+    },
+    {
+     "seed": 10016,
+     "desc": "48000Hz lowG A4=440 2번줄-32@0.32 세기-13dB babble",
+     "fails": [
+      "wrongString: 2번 줄을 4번 줄 57센트로(33번)"
+     ]
+    },
+    {
+     "seed": 10023,
+     "desc": "48000Hz standard A4=440 2번줄-4@0.64 세기-6dB babble",
+     "fails": [
+      "wrongValue: 2번 줄 최대 6.2센트 틀림(3번)"
+     ]
+    },
+    {
+     "seed": 10030,
+     "desc": "48000Hz standard A4=440 2번줄-32@0.48 세기-7dB babble",
+     "fails": [
+      "wrongString: 2번 줄을 3번 줄 -38센트로(45번)"
+     ]
+    },
+    {
+     "seed": 10048,
+     "desc": "48000Hz lowG A4=440 3번줄-8@0.48 세기-1dB babble",
+     "fails": [
+      "wrongString: 3번 줄을 4번 줄 200센트로(38번)"
+     ]
+    },
+    {
+     "seed": 10070,
+     "desc": "44100Hz standard A4=445 1번줄-29@0.31 세기-5dB babble",
+     "fails": [
+      "wrongString: 1번 줄을 3번 줄 -223센트로(35번)"
+     ]
+    },
+    {
+     "seed": 10073,
+     "desc": "44100Hz lowG A4=440 4번줄-12@0.57 세기-12dB babble",
+     "fails": [
+      "wrongString: 4번 줄을 3번 줄 -71센트로(37번)"
+     ]
+    },
+    {
+     "seed": 10077,
+     "desc": "48000Hz lowG A4=440 4번줄-45@0.74 세기-10dB babble",
+     "fails": [
+      "wrongValue: 4번 줄 최대 13.0센트 틀림(3번)"
+     ]
+    }
+   ]
+  },
+  "tuner:locked": {
+   "label": "줄을 고정하고 튕김",
+   "total": 200,
+   "wrong": 11,
+   "wrongPct": 5.5,
+   "limitPct": 6,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 11,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 1.71,
+   "respP95Sec": 0.1,
+   "worst": [
+    {
+     "seed": 10021,
+     "desc": "48000Hz standard A4=440 1번줄-18@0.62 세기-3dB 고정1",
+     "fails": [
+      "wrongValue: 1번 줄 최대 5.5센트 틀림(4번)"
+     ]
+    },
+    {
+     "seed": 10026,
+     "desc": "48000Hz lowG A4=440 4번줄+113@0.51 세기-6dB 고정4",
+     "fails": [
+      "wrongValue: 4번 줄 최대 10.8센트 틀림(16번)"
+     ]
+    },
+    {
+     "seed": 10058,
+     "desc": "48000Hz lowG A4=442 3번줄-148@0.56 세기-2dB 고정3",
+     "fails": [
+      "wrongValue: 3번 줄 최대 7.8센트 틀림(12번)"
+     ]
+    },
+    {
+     "seed": 10063,
+     "desc": "48000Hz lowG A4=439 4번줄-39@0.48 세기-2dB 고정4",
+     "fails": [
+      "wrongValue: 4번 줄 최대 12.6센트 틀림(11번)"
+     ]
+    },
+    {
+     "seed": 10092,
+     "desc": "44100Hz lowG A4=440 4번줄+95@0.57 세기-1dB 고정4",
+     "fails": [
+      "wrongValue: 4번 줄 최대 6.2센트 틀림(6번)"
+     ]
+    },
+    {
+     "seed": 10103,
+     "desc": "44100Hz standard A4=439 2번줄+50@0.48 세기-8dB 고정2",
+     "fails": [
+      "wrongValue: 2번 줄 최대 8.0센트 틀림(6번)"
+     ]
+    },
+    {
+     "seed": 10112,
+     "desc": "44100Hz standard A4=440 2번줄-143@0.78 세기-7dB 고정2",
+     "fails": [
+      "wrongValue: 2번 줄 최대 5.3센트 틀림(5번)"
+     ]
+    },
+    {
+     "seed": 10126,
+     "desc": "44100Hz standard A4=440 3번줄+78@0.46 세기-8dB 고정3",
+     "fails": [
+      "wrongValue: 3번 줄 최대 8.0센트 틀림(6번)"
+     ]
+    }
+   ]
+  },
+  "tuner:lockedloud": {
+   "label": "줄을 고정했는데 다른 줄이 같이 울림",
+   "total": 200,
+   "wrong": 10,
+   "wrongPct": 5,
+   "limitPct": 7,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 10,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": 1.75,
+   "respP95Sec": 0.1,
+   "worst": [
+    {
+     "seed": 10012,
+     "desc": "48000Hz standard A4=440 2번줄-14@0.44 1번줄-19@0.69 세기-9dB 고정1",
+     "fails": [
+      "wrongValue: 1번 줄 최대 13.5센트 틀림(5번)"
+     ]
+    },
+    {
+     "seed": 10015,
+     "desc": "44100Hz lowG A4=444 2번줄+13@0.41 4번줄-18@0.66 세기-5dB 고정4",
+     "fails": [
+      "wrongValue: 4번 줄 최대 21.7센트 틀림(11번)"
+     ]
+    },
+    {
+     "seed": 10038,
+     "desc": "44100Hz standard A4=440 1번줄-15@0.31 3번줄+41@0.56 세기-10dB 고정3",
+     "fails": [
+      "wrongValue: 3번 줄 최대 6.6센트 틀림(5번)"
+     ]
+    },
+    {
+     "seed": 10046,
+     "desc": "48000Hz standard A4=440 4번줄+16@0.21 3번줄-17@0.46 세기-2dB 고정3",
+     "fails": [
+      "wrongValue: 3번 줄 최대 6.0센트 틀림(4번)"
+     ]
+    },
+    {
+     "seed": 10140,
+     "desc": "48000Hz standard A4=440 2번줄-23@0.43 4번줄+10@0.68 세기-1dB 고정4",
+     "fails": [
+      "wrongValue: 4번 줄 최대 10.5센트 틀림(6번)"
+     ]
+    },
+    {
+     "seed": 10144,
+     "desc": "44100Hz standard A4=440 2번줄+5@0.53 4번줄+32@0.78 세기-4dB 고정4",
+     "fails": [
+      "wrongValue: 4번 줄 최대 5.9센트 틀림(5번)"
+     ]
+    },
+    {
+     "seed": 10147,
+     "desc": "48000Hz standard A4=440 4번줄+24@0.23 1번줄+26@0.48 세기-14dB 고정1",
+     "fails": [
+      "wrongValue: 1번 줄 최대 7.4센트 틀림(4번)"
+     ]
+    },
+    {
+     "seed": 10150,
+     "desc": "48000Hz standard A4=438 2번줄-25@0.19 3번줄-34@0.44 세기-7dB 고정3",
+     "fails": [
+      "wrongValue: 3번 줄 최대 7.3센트 틀림(9번)"
+     ]
+    }
+   ]
+  },
+  "tuner:voiceonly": {
+   "label": "튕기지 않고 말소리만 있음",
+   "total": 200,
+   "wrong": 5,
+   "wrongPct": 2.5,
+   "limitPct": 3,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 5,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": null,
+   "respP95Sec": null,
+   "worst": [
+    {
+     "seed": 10034,
+     "desc": "44100Hz standard A4=440  세기-1dB singing",
+     "fails": [
+      "falseGreen: 5.39초 G4"
+     ]
+    },
+    {
+     "seed": 10067,
+     "desc": "48000Hz standard A4=440  세기-2dB singing",
+     "fails": [
+      "falseGreen: 5.46초 C4"
+     ]
+    },
+    {
+     "seed": 10080,
+     "desc": "48000Hz standard A4=443  세기-2dB singing",
+     "fails": [
+      "falseGreen: 2.11초 E4"
+     ]
+    },
+    {
+     "seed": 10128,
+     "desc": "44100Hz standard A4=436  세기-6dB singing",
+     "fails": [
+      "falseGreen: 3.30초 E4"
+     ]
+    },
+    {
+     "seed": 10158,
+     "desc": "44100Hz standard A4=440  세기-8dB singing",
+     "fails": [
+      "falseGreen: 5.76초 E4"
+     ]
+    }
+   ]
+  },
+  "tuner:clicks": {
+   "label": "튕기지 않고 톡톡 치는 소리만 있음",
+   "total": 200,
+   "wrong": 0,
+   "wrongPct": 0,
+   "limitPct": 1,
+   "pass": true,
+   "performances": 200,
+   "kinds": {
+    "wrongString": 0,
+    "wrongValue": 0,
+    "falseGreen": 0,
+    "noReading": 0,
+    "falseReading": 0
+   },
+   "errP95Cents": null,
+   "respP95Sec": null,
+   "worst": []
+  }
+ }
+}
