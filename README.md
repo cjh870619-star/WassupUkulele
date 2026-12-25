@@ -20,6 +20,7 @@ npm install
 | 목적 | 명령 | 결과 |
 |---|---|---|
 | 단위 시험 | `npm test` | Vitest(Node): 생성기·피치 엔진·악보/가져오기 모듈·저장소(fake-indexeddb)·운지 그림 스냅숏·단축어 코드 |
+| **자동 시험장** | `npm run lab` | 가상 연주 4,450개로 튜너·박자 판정 채점 → `reports/lab.json`. 자세한 내용은 [test/lab/README.md](test/lab/README.md) |
 | 튜너 정확도 측정 | `npm run bench:tuner` | 평가용 시드(단일음 11~13, 줄 전환 11~13)로 측정해 `reports/accuracy-tuner.json` 기록, 기준 미달이면 종료 코드 1 (약 10~15분) |
 | 튜너 조정용 측정 | `npm run bench:tuner -- --split train` | 조정용 시드(단일음 1~3, 줄 전환 1~2). 임계값은 이 시드로만 정함. 보고서 파일을 덮어쓰므로 끝나면 평가용으로 다시 실행 |
 | 빠른 측정(격자 1/10) | `npm run bench:tuner -- --quick` | 같은 파일에 `mode: "quick"`로 기록 (약 1분) |
@@ -106,6 +107,7 @@ test/
   gen/            합성음·증강 생성기(Karplus-Strong, 백색·분홍 잡음, 잔향, 마이크 근사, 시드 PRNG)
   unit/           Vitest 단위 시험
   bench/          정확도 측정(bench:tuner)
+  lab/            자동 시험장(npm run lab)
   e2e/            Playwright 시험
   fixtures/       e2e용 합성 WAV(npm run fixtures로 다시 생성)
 reports/accuracy-{tuner,chord,strings,onset}.json (벤치 결과), accuracy-real.json(bench:real)

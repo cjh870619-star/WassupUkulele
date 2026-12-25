@@ -89,6 +89,7 @@ export function createOnsetDetector(o: OnsetOptions): OnsetDetector {
   const fluxHist: number[] = []; // 최근 플럭스(임계값용)
   const HIST = Math.round((0.5 * sr) / hop);
   // 봉우리 판정용 최근 3프레임
+  let learn1 = false; // t-1이 카운트인 클릭 구간인가
   let f2 = 0, f1 = 0, e1 = 0; // flux[t-2], flux[t-1], frame end of t-1
   let lastOnset = -Infinity;
   let thr1 = Infinity;
@@ -118,7 +119,9 @@ export function createOnsetDetector(o: OnsetOptions): OnsetDetector {
     let flux = 0;
     // 동적 범위 바닥: 최근 최대 bin 전력의 −50dB(무음 bin의 미세 변화가 플럭스로 잡히지 않게)
     let fmax = 0;
-    for (let j = 0; j < nb; j++) { const k = kLo + j; const p = re[k] * re[k] + im[k] * im[k]; if (p > fmax) fmax = p; }
+    // 클릭 구간에서는 클릭 전력을 뺀 값으로 잰다. 안 그러면 큰 클릭이 바닥을 통째로 끌어올려 그 상승이 온셋(안 친 박을
+    // '정확')으로 잡힌다(자동 시험장 test/lab에서 발견). 카운트인 클릭은 아예 세지 않는다
+    if (mode !== 'learn') for (let j = 0; j < nb; j++) { const k = kLo + j; const p = re[k] * re[k] + im[k] * im[k] - (useSub ? 2 * clickP[j] : 0); if (p > fmax) fmax = p; }
     peakP = Math.max(fmax, peakP * peakDecay);
     const rangeFloor = peakP * 1e-5;
     for (let j = 0; j < nb; j++) {
@@ -194,7 +197,8 @@ export function createOnsetDetector(o: OnsetOptions): OnsetDetector {
           nextFrameEnd += hop;
           const f0 = frame(n);
           // 직전 프레임(t-1)이 봉우리인가: f1 > f2, f1 >= f0, f1 > 임계값(t-1 시점 기준)
-          if (f1 > f2 && f1 >= f0 && f1 > thr1 && e1 - lastOnset >= minGap) {
+          // 카운트인 클릭은 온셋이 아니다. 세기 기준(acc)에 넣으면 첫 몇 박의 약한 스트로크가 버려진다
+          if (!learn1 && f1 > f2 && f1 >= f0 && f1 > thr1 && e1 - lastOnset >= minGap) {
             const r = refine(e1);
             const relOk = relK <= 0 || acc.length < 3 || f1 >= relK * median(acc);
             const strumOk = strumGap <= 0 || r.at - lastOnset >= strumGap || f1 >= strumRel * lastStrength;
@@ -211,6 +215,7 @@ export function createOnsetDetector(o: OnsetOptions): OnsetDetector {
           fluxMed = median(fluxHist);
           thr1 = fluxMed * kMul + delta;
           f2 = f1; f1 = f0; e1 = n;
+          learn1 = o.maskFn?.(n) === 'learn';
         }
       }
       return out;

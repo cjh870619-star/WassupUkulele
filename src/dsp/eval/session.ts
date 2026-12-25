@@ -1,7 +1,7 @@
 // 실시간 연습 세션: PCM 블록(입력원 무관) → 박마다 판정 이벤트(코드 일치·안 울린 줄·박자).
 // 시계: startTime·clickTimes는 출력 일정 시계(AudioContext.currentTime), blockTime은 그 블록 첫 샘플의 입력 시계 시각
 // (AudioWorklet의 currentTime 등). 연주 시각 = 입력 시각 − 보정 지연(latencyMs, 루프백은 출력+입력 왕복 지연).
-// 판정: 온셋 검출 → 판정 창(이웃 간격 절반, 최대 반 박)에 든 가장 이른 온셋을 그 박에 배정 →
+// 판정: 온셋 검출 → 판정 창(이웃 간격 절반, 최대 반 박)에 든 온셋 중 박에 가장 가까운 것을 그 박에 배정(아래 onOnset) →
 //       온셋 후 30~200ms(다음 박 25ms 전까지)가 모이면 즉시 코드·줄 판정 → 이벤트 발행. 창이 닫히도록 온셋이 없으면 누락.
 import { createOnsetDetector, type Onset } from './onset.ts';
 import { eventWindows, classifyOffset, TIMING_TOL_MS } from './timing.ts';
@@ -121,7 +121,26 @@ export interface PracticeSession {
 
 const RING = 1 << 17; // 2.7초 @48k
 
-interface Pending { onsetSample: number; onsetInTime: number; endSample: number }
+interface Pending {
+  onsetSample: number; onsetInTime: number; endSample: number; strength: number;
+  /** 이 입력 시각까지는 더 가까운 온셋이 올 수 있어 판정을 미룬다 */
+  holdUntil: number;
+}
+/** 이미 잡은 온셋을 바꾸려면 새 온셋의 세기가 이 비율 이상이어야 한다(울림·잡음이 진짜 스트로크를 밀어내지 않게) */
+const REPLACE_REL = 0.3;
+/**
+ * 이 시간(초) 안에 이어진 두 온셋은 천천히 훑은 한 스트로크의 앞줄·뒷줄일 수 있다. 뒤 온셋이 앞보다 이만큼 더 셀 때만(줄을 건드린 뒤
+ * 진짜로 친 경우) 바꾼다. 안 그러면 일찍 훑기 시작한 박이 뒷줄 시각으로 '정확'이 된다. 조정용 시드로 0.13·0.15·0.17초 × 1·1.3·1.6배를 비교해 고름
+ */
+const SAME_STRUM_S = 0.15;
+const SAME_STRUM_REL = 1.3;
+/**
+ * 최근 온셋 8개 세기 중앙값의 이 비율보다 약하면 버림(검출기 기본값 0.35). 첫 박을 세게 치고 나머지를 약하게 치는 연주에서
+ * 센 박 바로 뒤의 약한 박이 '놓침'이 되던 것을 줄인다. 값은 자동 시험장 조정용 시드로 0.35·0.25·0.2·0.15를 비교해 고름
+ */
+const ONSET_REL = 0.25;
+/** 온셋이 난 뒤 검출기가 알려 주기까지 걸리는 시간의 여유(초) */
+const DETECT_LAG_S = 0.03;
 
 /** Student t 분포 상위 분위수 근사(Cornish-Fisher). z = 표준정규 분위수 */
 function tQuantile(z: number, df: number): number {
@@ -153,7 +172,7 @@ export function createPracticeSession(o: PracticeSessionOptions): PracticeSessio
   const clickWins: [number, number, boolean][] = [];
   let clickWinsReady = false;
   const det = createOnsetDetector({
-    sampleRate: sr, noiseFloorDb: cal.noiseFloorDb, noiseFftSize: cal.noiseFftSize,
+    sampleRate: sr, noiseFloorDb: cal.noiseFloorDb, noiseFftSize: cal.noiseFftSize, rel: ONSET_REL,
     maskFn: o.maskClicks && o.clickTimes ? (end) => {
       if (!clickWinsReady) return null;
       for (const [a, b, countIn] of clickWins) if (end >= a && end <= b) return countIn ? 'learn' : 'mask';
@@ -205,15 +224,24 @@ export function createPracticeSession(o: PracticeSessionOptions): PracticeSessio
     const played = inT - curL();
     for (let i = nextUnresolved; i < times.length; i++) {
       if (played < win[i].lo) break;
-      if (played < win[i].hi && state[i] === 'waiting') {
-        state[i] = 'pending';
-        let end = on.sample + Math.round((ANALYSIS_START_S + ANALYSIS_LEN_S) * sr);
-        if (i + 1 < times.length) end = Math.min(end, sampleAt(times[i + 1] + curL() - 0.025));
-        // 앞 박이 아직 분석 중이면 이 온셋 5ms 전에서 끊는다
-        for (const [j, p] of pending) if (j < i && p.endSample > on.sample - Math.round(0.005 * sr)) p.endSample = Math.max(p.onsetSample, on.sample - Math.round(0.005 * sr));
-        pending.set(i, { onsetSample: on.sample, onsetInTime: inT, endSample: Math.max(end, on.sample + Math.round(ANALYSIS_START_S * sr) + 16) });
-        return;
+      if (played >= win[i].hi || state[i] === 'done') continue;
+      // 이미 잡은 온셋이 있으면 박에 더 가까운 쪽을 남긴다. 먼저 난 소리를 고르면 박 사이의 업 스트로크나
+      // 박 직전에 줄을 건드린 소리가 그 박의 연주로 잡혀 정확히 친 박이 '빠름'이 된다(자동 시험장 test/lab에서 발견).
+      const old = pending.get(i);
+      const off = played - times[i];
+      if (old) {
+        const oldOff = old.onsetInTime - curL() - times[i];
+        if (Math.abs(off) >= Math.abs(oldOff) || Math.abs(oldOff) * 1000 <= tol || on.strength < (inT - old.onsetInTime < SAME_STRUM_S ? SAME_STRUM_REL : REPLACE_REL) * old.strength) return;
       }
+      state[i] = 'pending';
+      let end = on.sample + Math.round((ANALYSIS_START_S + ANALYSIS_LEN_S) * sr);
+      if (i + 1 < times.length) end = Math.min(end, sampleAt(times[i + 1] + curL() - 0.025));
+      // 앞 박이 아직 분석 중이면 이 온셋 5ms 전에서 끊는다
+      for (const [j, p] of pending) if (j < i && p.endSample > on.sample - Math.round(0.005 * sr)) p.endSample = Math.max(p.onsetSample, on.sample - Math.round(0.005 * sr));
+      // '빠름'이 될 온셋은 박을 지나 같은 거리만큼 더 기다려 본 뒤 확정한다. 허용 범위 안이면 바로 확정
+      const holdUntil = -off * 1000 > tol ? times[i] + Math.min(-off, win[i].hi - times[i]) + curL() + DETECT_LAG_S : -Infinity;
+      pending.set(i, { onsetSample: on.sample, onsetInTime: inT, strength: on.strength, holdUntil, endSample: Math.max(end, on.sample + Math.round(ANALYSIS_START_S * sr) + 16) });
+      return;
     }
   }
 
@@ -287,7 +315,7 @@ export function createPracticeSession(o: PracticeSessionOptions): PracticeSessio
     const out: Judgment[] = [];
     for (let i = nextUnresolved; i < times.length; i++) {
       const p = pending.get(i);
-      if (state[i] === 'pending' && p && (n >= p.endSample || force)) {
+      if (state[i] === 'pending' && p && ((n >= p.endSample && nowIn >= p.holdUntil) || force)) {
         if (force && n < p.endSample) p.endSample = n;
         pending.delete(i);
         out.push(emit(i, p, nowIn));
