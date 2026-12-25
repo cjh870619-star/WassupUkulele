@@ -1,0 +1,16 @@
+{title: Wenn ich ein Vöglein wär'}
+{lyricist: 독일 전래 가사(Herder 1778 수록)}
+{composer: 독일 전래 선율(1800)}
+{key: C}
+{time: 3/4}
+{tempo: 100}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - G조 3/4 악보를 C조 3/4로, 코드는 C·G7
+# 가사: 독일 전래 가사(Herder 1778 수록), 1절
+{start_of_verse: 1절}
+[C:3]Wenn ich ein [C:3]Vöglein wär
+[C:3]und auch zwei [C:3]Flüglein hätt,
+[C:3]flög ich zu [G7:3]dir.
+[G7:3]Weil's aber [C:3]nicht kann sein,
+[G7:3]weil's aber [C:3]nicht kann sein,
+[G7:3]bleib ich all[C:3]hier.
+{end_of_verse}

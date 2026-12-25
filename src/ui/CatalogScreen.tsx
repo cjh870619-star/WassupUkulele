@@ -7,7 +7,7 @@ import type { Song } from '../store/types.ts';
 import { Banner, ChordText } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import { displayChord } from './song-view.ts';
-import { CATALOG, filterCatalog, receivedIds, type CatalogEntry } from '../catalog/index.ts';
+import { CATALOG, CATALOG_GROUPS, CATALOG_GROUP_LABEL, filterCatalog, receivedIds, type CatalogEntry, type CatalogGroup } from '../catalog/index.ts';
 import { LEVEL_LABEL, songLevel } from './songbook.ts';
 import { LevelBars } from './LibraryScreen.tsx';
 import './songbook.css';
@@ -21,10 +21,13 @@ export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
   onOpen: (e: CatalogEntry) => void;
 }) {
   const [q, setQ] = useState('');
+  const [group, setGroup] = useState<CatalogGroup | 'all'>('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ title: string; text?: string } | null>(null);
   const got = useMemo(() => receivedIds(songs), [songs]);
-  const list = filterCatalog(CATALOG, q);
+  // 찾기를 먼저 하고 분류를 고른다: 칩의 숫자는 지금 찾은 말에 맞는 곡 수
+  const found = filterCatalog(CATALOG, q);
+  const list = group === 'all' ? found : found.filter((e) => e.group === group);
 
   async function receive(e: CatalogEntry) {
     setBusy(e.id);
@@ -49,7 +52,14 @@ export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
           <input type="search" placeholder="제목·지은이로 찾기" aria-label="제목·지은이로 찾기" value={q} data-testid="catalog-search"
             onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         </label>
-        {list.length === 0 ? <p class="empty-search" data-testid="catalog-none">'{q.trim()}'에 맞는 곡이 없습니다</p> : null}
+        <div class="known-chips sb-cats sb-scroll" role="radiogroup" aria-label="곡 분류" data-testid="catalog-groups">
+          {(['all', ...CATALOG_GROUPS] as const).map((v) => (
+            <button type="button" role="radio" key={v} aria-checked={group === v} class="known-chip" data-group={v} onClick={() => setGroup(v)}>
+              {v === 'all' ? '전체' : CATALOG_GROUP_LABEL[v]} <span class="num sb-n">{v === 'all' ? found.length : found.filter((e) => e.group === v).length}</span>
+            </button>
+          ))}
+        </div>
+        {list.length === 0 ? <p class="empty-search" data-testid="catalog-none">{found.length === 0 ? `'${q.trim()}'에 맞는 곡이 없습니다` : `'${q.trim()}'에 맞는 곡이 이 분류에는 없습니다. '전체'를 눌러 보세요`}</p> : null}
         <ul class="list" data-testid="catalog-list">
           {list.map((e) => {
             const level = songLevel(e.chords);

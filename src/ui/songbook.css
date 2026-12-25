@@ -64,10 +64,10 @@
 /* 분류 칩: 한 줄 가로 넘기기(화면 끝까지), 스크롤 막대 숨김 */
 .known-chips.sb-scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--screen-pad) * -1); padding: 2px var(--screen-pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .known-chips.sb-scroll::-webkit-scrollbar { display: none; }
-/* 라이브러리 칩(분류·내 코드)은 공통 .chip 규칙과 같게: 보조 단추 바탕·선, 선택은 강조색 채움 + 굵기 */
-[data-testid="library-screen"] .known-chip { border: 0; background: var(--btn-bg); box-shadow: var(--btn-edge); color: var(--c-ink); font-weight: var(--fw-medium); padding: 0 14px; white-space: nowrap; }
-[data-testid="library-screen"] .known-chip[aria-checked="true"] { background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow-primary); font-weight: var(--fw-semibold); }
-:root[data-style="A"] [data-testid="library-screen"] .known-chip[aria-checked="true"] { box-shadow: none; }
+/* 라이브러리·곡 받기 칩(분류·내 코드)은 공통 .chip 규칙과 같게: 보조 단추 바탕·선, 선택은 강조색 채움 + 굵기 */
+:is([data-testid="library-screen"], [data-testid="catalog-screen"]) .known-chip { border: 0; background: var(--btn-bg); box-shadow: var(--btn-edge); color: var(--c-ink); font-weight: var(--fw-medium); padding: 0 14px; white-space: nowrap; }
+:is([data-testid="library-screen"], [data-testid="catalog-screen"]) .known-chip[aria-checked="true"] { background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow-primary); font-weight: var(--fw-semibold); }
+:root[data-style="A"] :is([data-testid="library-screen"], [data-testid="catalog-screen"]) .known-chip[aria-checked="true"] { box-shadow: none; }
 [data-testid="library-screen"] .known-filter-label { font-weight: var(--fw-semibold); }
 [data-testid="library-screen"] .known-hint { padding: 0 2px; background: none; border-radius: 0; font-weight: var(--fw-medium); }
 /* 작은 화면(높이 720 이하, 예 375×667): 첫 화면에 곡 행이 온전히 보이게 분류 제목은 화면에서만 숨기고(읽기 이름은 유지) 간격을 줄임 */

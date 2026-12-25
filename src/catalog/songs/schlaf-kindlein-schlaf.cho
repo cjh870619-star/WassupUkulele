@@ -1,0 +1,15 @@
+{title: Schlaf, Kindlein, schlaf}
+{lyricist: 독일 전래 가사}
+{composer: 독일 전래 선율, J. F. Reichardt(1752~1814) 1781 출판}
+{key: C}
+{time: 4/4}
+{tempo: 92}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - F조 2/4 악보를 C조 4/4로, 코드는 C·G7·F
+# 가사: 독일 전래 가사, 1절
+{start_of_verse: 1절}
+[C:2]Schlaf, [G7:2]Kindlein, [C:4]schlaf! Der
+[C:2]Vater [F:2]hüt' die [C:4]Schaf, die
+[G7:4]Mutter schüttelt's [C:4]Bäumelein, da
+[G7:4]fällt herab ein [C:4]Träumelein.
+[G7:4]Schlaf, Kindlein, [C:4]schlaf!
+{end_of_verse}
