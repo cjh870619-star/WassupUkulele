@@ -1,0 +1,14 @@
+{title: Lightly Row}
+{lyricist: 작자 미상(19세기 영어 동요)}
+{composer: 독일 전래 선율(Hänschen klein)}
+{key: C}
+{time: 4/4}
+{tempo: 100}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - G조 2/4 악보를 C조 4/4로(두 마디씩 묶음), 코드 두 개(C·G7)
+# 가사: 19세기 영어 동요 가사
+{start_of_verse: 1절}
+[C:4]Lightly row, [G7:4]lightly row, [C:4]o'er the glassy [C:4]waves we go;
+[C:4]Smoothly glide, [G7:4]smoothly glide, [C:2]on the [G7:2]silent [C:4]tide.
+[G7:4]Let the winds and [G7:4]waters be [C:4]mingled with our [C:4]melody;
+[C:4]Sing and float, [G7:4]sing and float, [C:2]in our [G7:2]little [C:4]boat.
+{end_of_verse}
