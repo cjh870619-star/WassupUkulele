@@ -43,6 +43,17 @@ export const CATALOG: readonly CatalogEntry[] = [
   { id: 'aura-lea', title: 'Aura Lea', koTitle: '아우라 리', artist: 'W. W. Fosdick / George R. Poulton', license: 'public-domain', key: 'C', timeSig: '4/4', bpm: 80, strumPatternId: 'basic44', chords: ['C', 'G7', 'F', 'E7', 'Am', 'C7'] },
   { id: 'santa-lucia', title: 'Santa Lucia', koTitle: '산타 루치아', artist: 'Teodoro Cottrau / 나폴리 전래', license: 'public-domain', key: 'C', timeSig: '3/4', bpm: 100, strumPatternId: 'waltz34', chords: ['C', 'G7', 'F', 'Am', 'Dm'] },
   { id: 'maggie', title: 'When You and I Were Young, Maggie', koTitle: '매기의 추억', artist: 'George W. Johnson / J. A. Butterfield', license: 'public-domain', key: 'C', timeSig: '4/4', bpm: 84, strumPatternId: 'basic44', chords: ['C', 'C7', 'F', 'Am', 'Dm', 'G7', 'G'] },
+  // 12-25 추가 10곡(판정·출처: LICENSES.md 7장)
+  { id: 'happy-birthday', title: 'Happy Birthday to You', koTitle: '생일 축하 노래', artist: 'Patty S. Hill / Mildred J. Hill', license: 'public-domain', key: 'C', timeSig: '3/4', bpm: 100, strumPatternId: 'waltz34', chords: ['C', 'G7', 'F'] },
+  { id: 'home-sweet-home', title: 'Home, Sweet Home', koTitle: '즐거운 나의 집', artist: 'John Howard Payne / Henry Bishop', license: 'public-domain', key: 'C', timeSig: '4/4', bpm: 80, strumPatternId: 'basic44', chords: ['C', 'F', 'G7'] },
+  { id: 'grandfathers-clock', title: "My Grandfather's Clock", koTitle: '할아버지의 시계', artist: 'Henry Clay Work', license: 'public-domain', key: 'C', timeSig: '4/4', bpm: 104, strumPatternId: 'basic44', chords: ['C', 'G7', 'F', 'Am'] },
+  { id: 'annie-laurie', title: 'Annie Laurie', koTitle: '애니 로리', artist: 'William Douglas / Lady John Scott', license: 'public-domain', key: 'C', timeSig: '4/4', bpm: 76, strumPatternId: 'basic44', chords: ['C', 'F', 'G7', 'G', 'E7', 'Am'] },
+  { id: 'last-rose-of-summer', title: 'The Last Rose of Summer', koTitle: '한 떨기 장미꽃', artist: 'Thomas Moore / 아일랜드 전래', license: 'public-domain', key: 'C', timeSig: '3/4', bpm: 72, strumPatternId: 'waltz34', chords: ['C', 'F', 'G7', 'Am', 'E7'] },
+  { id: 'my-bonnie', title: 'My Bonnie Lies over the Ocean', koTitle: '마이 보니', artist: '전래 / Charles E. Pratt 출판', license: 'public-domain', key: 'C', timeSig: '3/4', bpm: 120, strumPatternId: 'waltz34', chords: ['C', 'F', 'G7', 'Dm', 'C7'] },
+  { id: 'long-long-ago', title: 'Long, Long Ago', koTitle: '롱 롱 어고', artist: 'Thomas Haynes Bayly', license: 'public-domain', key: 'A', timeSig: '4/4', bpm: 96, strumPatternId: 'basic44', chords: ['A', 'E7'] },
+  { id: 'lightly-row', title: 'Lightly Row', koTitle: '나비야', artist: '독일 전래(Hänschen klein)', license: 'public-domain', key: 'C', timeSig: '4/4', bpm: 100, strumPatternId: 'basic44', chords: ['C', 'G7'] },
+  { id: 'donauwellen', title: 'Donauwellen', koTitle: '도나우강의 잔물결', artist: 'Ion Ivanovici', license: 'public-domain', key: 'Am', timeSig: '3/4', bpm: 132, strumPatternId: 'waltz34', chords: ['E7', 'Am', 'A7', 'Dm', 'F', 'C'] },
+  { id: 'deck-the-hall', title: 'Deck the Hall', koTitle: '홀을 장식하세', artist: 'Thomas Oliphant / 웨일스 전래', license: 'public-domain', key: 'F', timeSig: '4/4', bpm: 120, strumPatternId: 'basic44', chords: ['F', 'C7', 'Dm', 'C', 'G7'] },
 ];
 
 export const catalogSongId = (id: string) => `catalog-${id}`;

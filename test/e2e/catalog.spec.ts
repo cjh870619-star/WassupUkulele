@@ -15,7 +15,7 @@ test('곡 받기: 목록 → 받기 → 라이브러리에 들어감 → 오프�
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-catalog').click();
   await expect(page.getByTestId('catalog-screen')).toBeVisible();
-  await expect(page.getByTestId('catalog-row')).toHaveCount(7);
+  await expect(page.getByTestId('catalog-row')).toHaveCount(17);
   const row = page.locator('[data-testid="catalog-row"][data-id="maggie"]');
   await expect(row).toContainText('매기의 추억');
   await expect(row).toHaveAttribute('data-received', 'no');

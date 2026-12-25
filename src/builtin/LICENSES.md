@@ -126,3 +126,28 @@
 | 홍하의 골짜기(Red River Valley) | 품질검수 보류(원곡 작자·첫 공표본 확인 부족) |
 | Home Sweet Home, Heidenröslein | 권리는 만료이나 노래 선율 음을 하나씩 대조할 텍스트 자료를 이번에 찾지 못함 |
 | Swing Low, Sweet Chariot | 품질검수 보류 |
+
+## 7. 곡 받기 추가 10곡(src/catalog, 확인일 2026. 12. 25.)
+
+판정 기준은 1장과 같다. 선율은 '선율 대조' 자료의 음을 하나씩 맞춰 적었고, 조옮김·박자 묶기·코드 배치는 Wassup Ukulele가 새로 했다. 대조 자료에 함께 적힌 코드·화음 성부는 옮기지 않았다.
+
+| 곡 | 작사 | 작곡 | 사망 연도 | 근거 출처 | 확인일 | 판정 |
+|---|---|---|---|---|---|---|
+| Happy Birthday to You(영어 가사) | Patty S. Hill(가사 작자는 자료마다 다름, 1912년 이전 인쇄) | Mildred J. Hill(1893) | Patty 1946, Mildred 1916 | https://en.wikipedia.org/wiki/Happy_Birthday_to_You , https://en.wikipedia.org/wiki/Patty_Hill , https://en.wikipedia.org/wiki/Mildred_J._Hill / 선율 대조: https://trillian.mit.edu/~jc/music/book/EverydaySongBook/016_Good_Morning_and_Birthday_Song.abc | 2026. 12. 25. | **만료 → 수록**. 1957년 법 30년 기준 1976년 말, 50년으로 계산해도 1996년 말까지라 2013. 7. 1. 전 소멸. 미국은 2016년 판결로, 유럽연합은 2017. 1. 1. 만료로 공공영역. 한국어 가사는 넣지 않음 |
+| Home, Sweet Home(1절 + 후렴) | John Howard Payne(1823) | Henry Rowley Bishop | Payne 1852, Bishop 1856 | https://en.wikipedia.org/wiki/Home!_Sweet_Home! , https://en.wikipedia.org/wiki/John_Howard_Payne , https://en.wikipedia.org/wiki/Henry_Bishop_(composer) / 선율 대조: https://trillian.mit.edu/~jc/music/book/EverydaySongBook/143_Home_Sweet_Home.abc , 후렴 8마디 리듬은 https://www.mutopiaproject.org/ftp/BishopHR/homeshome/homeshome.ly (1852판) | 2026. 12. 25. | **만료 → 수록**. 6-1에서 선율 자료가 없어 미뤘던 곡. 우리말 번안 가사(즐거운 나의 집)는 넣지 않음 |
+| My Grandfather's Clock(1절 + 후렴) | Henry Clay Work(1876) | Henry Clay Work | 1884 | https://en.wikipedia.org/wiki/My_Grandfather%27s_Clock , https://en.wikipedia.org/wiki/Henry_Clay_Work / 가사 대조: 같은 위키백과 문서의 원가사 / 선율 대조: https://www.folktunefinder.com/tunes/162069 (ABC) | 2026. 12. 25. | **만료 → 수록**. 대조한 ABC는 춤곡 채보라 쉬는 자리 등이 원판 악보와 조금 다를 수 있음 |
+| Annie Laurie(1절) | William Douglas 원시, Lady John Scott 개작 | Lady John Scott(1834~35) | Douglas 1760년경, Scott 1900 | https://en.wikipedia.org/wiki/Annie_Laurie , https://en.wikipedia.org/wiki/Alicia_Ann_Spottiswoode / 선율 대조: https://trillian.mit.edu/~jc/music/book/EverydaySongBook/212_Annie_Laurie.abc | 2026. 12. 25. | **만료 → 수록** |
+| The Last Rose of Summer(1연) | Thomas Moore(1805, 1813 출판) | 아일랜드 전래(1792 채보) | Moore 1852 | https://en.wikipedia.org/wiki/The_Last_Rose_of_Summer / 선율 대조: https://trillian.mit.edu/~jc/music/book/EverydaySongBook/178_the_Last_Rose_of_Summer.abc | 2026. 12. 25. | **만료 → 수록**. 꾸밈음 한 곳은 뺐고, 대조 악보에서 한 박이 모자란 4마디 끝음은 마디에 맞게 두 박으로 적음 |
+| My Bonnie Lies over the Ocean(1절 + 후렴) | 작자 미상(전래) | 작자 미상(전래), 1881 Charles E. Pratt 출판 | Pratt 1902 | https://en.wikipedia.org/wiki/My_Bonnie_Lies_over_the_Ocean , https://viaf.org/viaf/26958489/ (Pratt 1841~1902) / 선율 대조: https://new.folktunefinder.com/tunes/177857 , https://trillian.mit.edu/~jc/music/book/EverydaySongBook/006_My_Bonnie.abc | 2026. 12. 25. | **만료 → 수록**. 전래곡이고 1881년 출판본 기준으로도 공표 후 70년이 지남 |
+| Long, Long Ago(1절) | Thomas Haynes Bayly(1833) | Thomas Haynes Bayly | 1839 | https://en.wikipedia.org/wiki/Long,_Long_Ago , https://flutetunes.com/tunes.php?id=995 (가사) / 선율 대조: https://www.tunearch.org/wiki/Annotation:Long_Long_Ago (ABC) | 2026. 12. 25. | **만료 → 수록**. 대조 ABC는 바이올린용 변주라 11~12마디(Let me forget that so long you have roved)가 노래와 다르다. 이 두 마디는 바로 앞 9~10마디와 같게 적음(널리 부르는 형태) |
+| Lightly Row(1절) | 작자 미상(1847 찬송·학교 노래집 수록) | 독일 전래(Hänschen klein과 같은 선율) | 해당 없음 | https://hymnary.org/text/lightly_row_lightly_rowoer_the_glassy_wa , https://en.wikipedia.org/wiki/H%C3%A4nschen_klein / 가사 대조: https://www.singing-bell.com/lightly-row-lyrics-printable-pdf/ / 선율 대조: https://trillian.mit.edu/~jc/music/book/EverydaySongBook/097_Lightly_Row.abc | 2026. 12. 25. | **만료 → 수록**. 같은 선율의 한국어 가사(나비야)는 작사자를 확인하지 못해 넣지 않음 |
+| Donauwellen(가사 없음) | 없음 | Ion Ivanovici(1880) | 1902 | https://en.wikipedia.org/wiki/Waves_of_the_Danube , https://en.wikipedia.org/wiki/Iosif_Ivanovici / 선율 대조: https://tunearch.org/wiki/Anniversary_Song (ABC, D단조) | 2026. 12. 25. | **만료 → 수록**. 1946년 영어 가사(The Anniversary Song)는 쓰지 않음. 윤심덕 가사(사의 찬미, 1926)는 권리가 만료됐으나 죽음을 다룬 내용이라 넣지 않음 |
+| Deck the Hall(1절) | Thomas Oliphant(1862), 1877년 개사(개사자 미상) | 웨일스 전래(Nos Galan) | Oliphant 1873 | https://en.wikipedia.org/wiki/Deck_the_Halls , https://en.wikipedia.org/wiki/Thomas_Oliphant_(musician_and_artist) / 선율 대조: https://trillian.mit.edu/~jc/music/book/EverydaySongBook/105_Deck_the_Hall.abc | 2026. 12. 25. | **만료 → 수록**. 가사는 1877년 인쇄본 |
+
+### 7-1. 이번에 넣지 않은 곡
+
+| 곡 | 사유 |
+|---|---|
+| Oh My Darling, Clementine | 1884년 출판 표기자 Percy Montrose의 사망 연도를 확인하지 못함 |
+| Der Lindenbaum(보리수) | 권리는 만료이나 셋잇단음표가 있어 지금 멜로디 표기로 정확히 적을 수 없음 |
+| O Tannenbaum(소나무야) | 권리는 만료이나 찾은 선율 자료가 널리 부르는 가락과 다름 |

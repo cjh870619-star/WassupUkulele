@@ -1,0 +1,21 @@
+{title: Happy Birthday to You}
+{lyricist: Patty S. Hill (1868~1946)}
+{composer: Mildred J. Hill (1859~1916)}
+{key: C}
+{time: 3/4}
+{tempo: 100}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - Ab조 원곡을 C조로, C·G7·F
+# 가사: 1912년 인쇄본에 실린 영어 가사. 이름 자리에는 friend를 넣음. 두 번 되풀이
+{start_of_verse: 1절}
+[C:3]Happy [C:3]birthday to [G7:3]you, happy
+[G7:3]birthday to [C:3]you, happy
+[C:3]birthday, dear [F:3]friend, happy
+[C:2]birthday [G7:1]to [C:3]you! Happy
+{end_of_verse}
+
+{start_of_verse: 되풀이}
+[C:3]birthday to [G7:3]you, happy
+[G7:3]birthday to [C:3]you, happy
+[C:3]birthday, dear [F:3]friend, happy
+[C:2]birthday [G7:1]to [C:3]you!
+{end_of_verse}

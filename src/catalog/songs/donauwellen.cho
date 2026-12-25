@@ -1,0 +1,27 @@
+{title: Donauwellen}
+{composer: Ion Ivanovici (1845~1902)}
+{key: Am}
+{time: 3/4}
+{tempo: 132}
+# 편곡: Wassup Ukulele(2026. 12. 25.) - D단조 악보를 A단조로, E7·Am·A7·Dm·F·C
+# 가사 없는 왈츠. 첫째 주제 - 둘째 주제 - 첫째 주제
+{start_of_verse: 첫째 주제}
+[E7:3]  [E7:3]  [E7:3]  [E7:3]
+[Am:3]  [Am:3]  [Am:3]  [A7:3]
+[Dm:3]  [Dm:3]  [Am:3]  [Am:3]
+[E7:3]  [E7:3]  [Am:3]  [Am:3]
+{end_of_verse}
+
+{start_of_verse: 둘째 주제}
+[F:3]  [F:3]  [C:3]  [C:3]
+[Dm:3]  [Dm:3]  [Am:3]  [Am:3]
+[E7:3]  [E7:3]  [Am:3]  [Am:3]
+[Dm:3]  [E7:3]  [Am:3]  [Am:3]
+{end_of_verse}
+
+{start_of_verse: 첫째 주제}
+[E7:3]  [E7:3]  [E7:3]  [E7:3]
+[Am:3]  [Am:3]  [Am:3]  [A7:3]
+[Dm:3]  [Dm:3]  [Am:3]  [Am:3]
+[E7:3]  [E7:3]  [Am:3]
+{end_of_verse}
