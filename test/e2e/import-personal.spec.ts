@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
 import { test, expect } from './fixtures.ts';
 
-const SHOTS = '/home/claude/team/ukulele-app/23_shots_K';
+const SHOTS = 'test-results/23_shots_K'; // 저장소에 올리지 않는 시험 결과 폴더
 const b64url = (b: Buffer) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const hashOf = (p: object) => '#import=' + b64url(deflateRawSync(Buffer.from(JSON.stringify(p), 'utf8')));
 

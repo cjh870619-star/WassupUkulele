@@ -14,7 +14,7 @@ import { CalibRecorder } from '../../src/practice/calib-recorder.ts';
 const DRILL_FX = { beat0: 5.0 };
 const PORT = 5199;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
-const SHOTS = '/home/claude/team/ukulele-app/16_shots_H';
+const SHOTS = 'test-results/16_shots_H'; // 저장소에 올리지 않는 시험 결과 폴더
 let server: ViteDevServer | null = null;
 
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'drill', "가짜 마이크 WAV가 맞는 'drill' 프로젝트에서만"); });
