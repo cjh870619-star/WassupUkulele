@@ -13,6 +13,7 @@ import {
 } from '../import/index.ts';
 import { runImport, type RunImportOptions } from '../import/worker-client.ts';
 import type { Song, TimeSig } from '../store/types.ts';
+import { getPattern } from '../accomp/patterns.ts';
 import { currentPlatform, sendSheetHowTo, type Platform } from './device.ts';
 
 export const RAW_HASH_PREFIX = '#importraw=';
@@ -220,7 +221,8 @@ export function songFromImport(
     title: title.slice(0, 300),
     origin: { kind: 'import', site: res.site, url: payload.url, importedAt: now, license: 'private-use' },
     chordpro: res.chordpro,
-    meta: { timeSig, bpm: tempo >= 40 && tempo <= 200 ? tempo : 90, strumPatternId: timeSig === '3/4' ? 'waltz34' : 'basic44' },
+    // 6/8은 8분음표 기준이라 200을 넘을 수 있다(곡 받기 목록에 240)
+    meta: { timeSig, bpm: tempo >= 40 && tempo <= 300 ? tempo : 90, strumPatternId: getPattern(undefined, timeSig).id },
     view: { transpose: 0, easy: false },
     updatedAt: now,
   };

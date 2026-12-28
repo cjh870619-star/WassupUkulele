@@ -20,7 +20,7 @@ import { AnalyticsConsent, consentAllowed } from './AnalyticsConsent.tsx';
 import { AboutScreen } from './AboutScreen.tsx';
 import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
-import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
+import { backupFileName, makeBackup, parseBackup, restoreBackup, restoreCatalogEdit, type Backup, type RestoreContext } from '../store/backup.ts';
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
 import { dateDay, normalizeStages, STAGE_KEY, stageIdForLesson, upsertStage, type StageEvent } from '../stage/stage.ts';
 import { StageCard, StageScreen } from './StageScreen.tsx';
@@ -40,7 +40,7 @@ import { Banner } from './Common.tsx';
 import { applyTheme, keepBootTheme, readMirror, StyleContext, type Theme } from './theme.ts';
 import {
   styleOf, schemeOf,
-  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn, SETTINGS_KEY,
+  openStore, requestPersist, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn, SETTINGS_KEY,
   type AppSettings, type PersistState, type PracticeSession, type Song, type Store,
 } from '../store/index.ts';
 import { fail, type ImportFailure, type ImportPayload, type ImportSuccess } from '../import/index.ts';
@@ -51,6 +51,7 @@ import {
 import { buildBook } from './songbook.ts';
 import { isShareQuery, receiveFromShare, takeShareQuery, takeSharedImage } from './share-target.ts';
 import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
+import { useUpdate } from './sw-update.ts';
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
 import { RecordScreen } from './RecordScreen.tsx';
@@ -179,6 +180,8 @@ export function App() {
   const [cals, setCals] = useState<Calibration[]>([]);
   const [storeError, setStoreError] = useState<keyof typeof STORE_ERROR_TEXT | null>(null);
   const [clipOffer, setClipOffer] = useState(false);
+  const applyUpdate = useUpdate();
+  const [updateOff, setUpdateOff] = useState(false);
   const [ready, setReady] = useState(false);
   // 코드 탭 검색어·스크롤(탭을 바꿔도 유지, 저장하지 않음)
   const [chordQuery, setChordQuery] = useState('');
@@ -331,7 +334,7 @@ export function App() {
           startedWithImport: startedWithImport.current,
         });
         if (decision === 'start') setGuide({ step: 1 }); else if (decision === 'offer') setOffer(true);
-        setPersist(await requestPersistOnce(store));
+        setPersist(await requestPersist(store, undefined, { standalone: isStandalone() }));
       } catch (e) {
         setStoreError(toStoreError(e).code);
         // 설정을 읽기 전에 실패: 기본 설정에 첫 화면 사본의 스타일·밝기를 넣어 사본을 덮어쓰지 않음
@@ -438,13 +441,15 @@ export function App() {
     const shared = takeShareQuery();
     if (!shared) return;
     // 12-22: 갤럭시에서 사진을 공유함 → 곡 가져오기 화면에서 바로 사진 읽기
-    if (shared.image && !shared.text.trim()) {
-      const img = await takeSharedImage();
-      if (img) { setTab('library'); setScreen({ kind: 'paste', photo: img }); return; }
-    }
+    // 글이 함께 와도 사진은 바로 꺼내 캐시에서 지운다. 글이 악보가 아니면(사진 설명·주소) 사진을 읽는다
+    const img = shared.image ? await takeSharedImage() : null;
+    const openPhoto = (photo: Blob) => { setTab('library'); setScreen({ kind: 'paste', photo }); };
+    if (img && !shared.text.trim()) { openPhoto(img); return; }
     await runReceive(async () => {
       await settingsLoaded.current!.done;
-      return receiveFromShare(shared, { personalImport: personalRef.current });
+      const r = await receiveFromShare(shared, { personalImport: personalRef.current });
+      if (img && 'ok' in r && !r.ok) { openPhoto(img); return null; }
+      return r;
     });
   }
 
@@ -514,13 +519,15 @@ export function App() {
     }
   }
 
-  async function guard(fn: (store: Store) => Promise<void>) {
+  /** rethrow = 부른 화면이 실패를 직접 알려야 할 때(연습 결과의 저장 안내) */
+  async function guard(fn: (store: Store) => Promise<void>, rethrow = false) {
     setPending((n) => n + 1);
     try {
       await fn(await getStore());
       setStoreError(null);
     } catch (e) {
       setStoreError(toStoreError(e).code);
+      if (rethrow) throw e;
     } finally {
       setPending((n) => n - 1);
     }
@@ -684,7 +691,7 @@ export function App() {
     const st = await getStore();
     const r = await restoreBackup(st, b, RESTORE_CTX);
     // 곡 받기 곡은 앱 안 파일에서 다시 받는다
-    for (const id of r.catalogIds) { const e = CATALOG.find((c) => catalogSongId(c.id) === id); if (e) await receiveCatalogSong(st, e, Date.now()).catch(() => undefined); }
+    for (const id of r.catalogIds) { const e = CATALOG.find((c) => catalogSongId(c.id) === id); if (e) await receiveCatalogSong(st, e, Date.now()).then(() => restoreCatalogEdit(st, id, b.catalogEdits?.[id])).catch(() => undefined); }
     setLessons(normalizeLessons(await st.getSetting(LESSONS_KEY), KNOWN_SONG_IDS));
     await reloadSongs(st);
     const list = await st.listSessions();
@@ -779,6 +786,13 @@ export function App() {
               setBuiltin(SOURCES.map((b) => builtinToSong(b)));
               setCals([]);
               setPersist(null);
+              // 화면이 들고 있는 값도 비운다(남겨 두면 다음 저장 때 지운 묶음·일정이 되살아남)
+              setLessons([]);
+              setStages([]);
+              setGoal(null);
+              setSessions(null);
+              setAllSessions([]);
+              lastLesson.current = undefined;
               // 6차: onboarding 저장값도 지워짐. 같은 실행 중에는 자동 시작하지 않음
               setOnbRec(null);
               setOffer(false);
@@ -826,7 +840,7 @@ export function App() {
       lessonTitle={lessons.find((l) => !l.mine && l.songIds.includes(openSong.id))?.title ?? null}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
-      onSave={(ps) => guard(async (st) => { noteNewSession(ps); await st.putSession(ps); setAllSessions(await st.listSessions()); })}
+      onSave={(ps) => guard(async (st) => { await st.putSession(ps); noteNewSession(ps); setAllSessions(await st.listSessions()); }, true)}
       onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }}
       resultExtra={<>
         {goal ? <p class="goal-line" data-testid="result-goal">{goalView(allSessions ?? [], goal, Date.now(), localClock()).text}</p> : null}
@@ -938,6 +952,14 @@ export function App() {
   } else {
     body = (
       <>
+        {applyUpdate && !updateOff && !guide ? (
+          <Banner kind="info" title="새 버전이 있습니다" testid="update-banner">
+            <span class="btns2" style={{ marginTop: '8px' }}>
+              <button type="button" class="btn primary" data-testid="update-apply" onClick={applyUpdate}>지금 바꾸기</button>
+              <button type="button" class="btn" data-testid="update-later" onClick={() => setUpdateOff(true)}>나중에</button>
+            </span>
+          </Banner>
+        ) : null}
         {tab === 'tuner' ? (
           <>
             {showFirstRun && !noticeBelow ? firstRunNotice : null}

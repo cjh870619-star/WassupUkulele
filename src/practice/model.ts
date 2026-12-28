@@ -24,12 +24,12 @@ export function buildPracticeEvents(chordpro: string, timeSig: TimeSig, fromBar 
   const arr = buildArrangement(chordpro, { timeSig });
   const bpb = arr.beatsPerBar;
   const all: { ev: SongEvent; line: number }[] = [];
+  // 박마다 이벤트 하나(이벤트 번호 = 박 번호). 박 중간에 바뀌는 코드([C:1.5])는 다음 박부터 판정한다
   for (const s of arr.slots) {
-    const start = s.startTick / PPQ;
-    const n = Math.max(1, Math.round(s.ticks / PPQ));
+    const first = Math.ceil(s.startTick / PPQ);
+    const end = Math.ceil((s.startTick + s.ticks) / PPQ);
     const shape = s.chord ? bestShape(s.chord) : undefined;
-    for (let k = 0; k < n; k++) {
-      const beat = start + k;
+    for (let beat = first; beat < end; beat++) {
       const ev: SongEvent = { beat, chord: s.chord ?? s.source, bar: Math.floor(beat / bpb) };
       if (shape) ev.frets = [...shape.frets];
       if (!shape || opts.timingOnly) ev.judgeChord = false;

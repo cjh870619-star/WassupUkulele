@@ -24,6 +24,7 @@ import {
   mergeChordsIntoLyric,
   mixedInlineLine,
   sectionLabel,
+  isBracketSection,
 } from './text';
 import { fail, LIMITS, type ImportFailure, type ImportPayload, type SiteParseResult } from './types';
 
@@ -70,6 +71,14 @@ export function inlineLinesToChordPro(lines: string[]): string[] {
     }
     return guardInlineLine(l);
   });
+}
+
+/** ChordPro 줄 앞의 대괄호 구간 이름([Verse 1], [후렴])을 {comment}로 떼어 낸다. 그대로 두면 코드로 읽혀 한 마디를 차지한다 */
+export function splitSectionLine(line: string): string[] {
+  const m = /^\s*\[([^\[\]]{1,40})\]\s*(.*)$/.exec(line);
+  if (!m || !isBracketSection(m[1]!, m[2] !== '')) return [line];
+  const comment = `{comment: ${directiveValue(m[1]!.trim())}}`;
+  return m[2] ? [comment, m[2]] : [comment];
 }
 
 /** 줄 앞 번호(1. 2) 3 …)가 대부분의 줄에 붙어 있으면 같은 칸 수의 공백으로 바꾼다(코드 위치 유지) */
@@ -203,7 +212,7 @@ export function parseGeneric(payload: ImportPayload, opts: GenericOptions = {}, 
     return { ok: true, format: 'chordtool-inline', warnings, chordpro: [...header(payload.title), ...inlineLinesToChordPro(lines)].join('\n') + '\n' };
   }
   if (countBracketChords(all, 1) > 0 || lines.some(isDirectiveLine)) {
-    const { doc } = parseChordPro(all + '\n');
+    const { doc } = parseChordPro(lines.flatMap(splitSectionLine).join('\n') + '\n');
     if (!getMeta(doc).title && payload.title) setDirective(doc, 'title', directiveValue(payload.title));
     return { ok: true, format: 'chordpro', warnings, chordpro: serializeChordPro(doc) };
   }

@@ -4,7 +4,7 @@ import { type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { test, expect } from './fixtures.ts';
 
-const SHOTS = '/home/claude/team/ukulele-app/23_shots_K';
+const SHOTS = 'test-results/23_shots_K'; // 저장소에 올리지 않는 시험 결과 폴더
 
 function watchExternal(page: Page) {
   const ext: string[] = [];

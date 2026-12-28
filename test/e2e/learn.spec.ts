@@ -129,7 +129,8 @@ test('배우기 길: 라이브러리 카드 → 배우기 길 → 코드·곡 �
   if (await skip.count()) await skip.click();
   await page.getByTestId('practice-go').click();
   await expect(page.getByTestId('practice-run')).toBeVisible();
-  await page.waitForTimeout(1500);
+  // 카운트인 중에 그만두면 준비 화면으로 가므로 첫 박을 지난 뒤 그만둔다
+  await expect.poll(async () => Number(await page.getByTestId('practice-run').getAttribute('data-beat')), { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
   await page.getByTestId('practice-stop').click();
   await expect(page.getByTestId('practice-result')).toHaveAttribute('data-saved', '1', { timeout: 15_000 });
   const line = page.getByTestId('next-song-line');

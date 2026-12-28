@@ -98,6 +98,12 @@ export function songRecord(s: PracticeSession, playedSec: number, range: [number
   return out;
 }
 
+/** 곡의 모든 박에 판정이 있는지(뒤쪽 마디부터 이어 쳐 앞을 건너뛰었으면 false) */
+export function coversAllBeats(judged: readonly { beat: number }[], events: readonly { beat: number }[]): boolean {
+  const seen = new Set(judged.map((j) => j.beat));
+  return events.length > 0 && events.every((e) => seen.has(e.beat));
+}
+
 /** 화면 표기: [2,3] → '2~3마디', [3,3] → '3마디' */
 export function rangeLabel(r: [number, number]): string {
   return r[0] === r[1] ? `${r[0]}마디` : `${r[0]}~${r[1]}마디`;

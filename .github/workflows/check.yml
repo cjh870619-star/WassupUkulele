@@ -1,0 +1,29 @@
+name: Check
+
+# 병합 전 확인: 형식 검사, 단위 시험, 빌드, 화면 시험(시간에 민감한 가짜 마이크 시험은 기기에서 npm run e2e로)
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run fixtures
+      - run: npx playwright test --project=chromium

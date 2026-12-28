@@ -16,10 +16,11 @@ import { comparableSummary, isFirstFinish, previousOf, songRecordOf } from '../p
 import { normalizeShareOpts, RESULT_SHARE_OPTS_KEY, resultShareText, shareText, type ResultShareInput, type ResultShareOpts } from '../practice/result-share.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
+import { trimAtStop } from '../practice/drill.ts';
 import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
 import { calibState, toEval } from '../practice/calibration-pick.ts';
 import { finalChordPro, displayChord, viewRange } from './song-view.ts';
-import { barOfLinear, buildRangePracticeEvents, lapOf, songRecord, rangeLabel, segmentPlayedSec, REPEAT_DEFAULT, REPEAT_MAX, REPEAT_MIN, type RangePlan } from '../practice/range.ts';
+import { barOfLinear, buildRangePracticeEvents, coversAllBeats, lapOf, songRecord, rangeLabel, segmentPlayedSec, REPEAT_DEFAULT, REPEAT_MAX, REPEAT_MIN, type RangePlan } from '../practice/range.ts';
 import './accomp/range.css';
 import { newId } from './import-receive.ts';
 import { ChordDiagram } from './ChordDiagram.tsx';
@@ -115,6 +116,8 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const endedRef = useRef(false);
   const finishFor = useRef('');
   const [firstFinish, setFirstFinish] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveTry, setSaveTry] = useState(0);
   const prepBack = useRef<Phase | null>(null);
   const startBack = useRef<Phase>('setup');
 
@@ -254,7 +257,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setRunBpm(tempo);
     setPlan(p);
     if (bar === 0) {
-      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false); setFirstFinish(false);
+      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false); setSaveFailed(false); setFirstFinish(false);
       playedSec.current = 0; rangeUsed.current = rng;
     }
     else setAll((prev) => prev.filter((j) => j.beat < p.offsetBeats));
@@ -307,27 +310,31 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     playedSec.current += segmentPlayedSec({ stopBeat, totalBeats: seg.current.totalBeats, bpm: seg.current.bpm });
     const { list } = await r.finish();
     runner.current = null;
+    // 처음 카운트인 중 그만 = 친 것이 없으므로 준비 화면으로(전환 연습과 같음)
+    if (why === 'user' && stopBeat < 0 && offsetRef.current === 0) { setAll([]); setPhase('setup'); return; }
     merge(list, offsetRef.current);
+    // 엔진은 남은 박을 모두 '놓침'으로 정리한다. 멈춘 뒤의 박은 치지 않은 박이므로 결과·기록에서 뺀다(전환 연습과 같음)
+    if (why !== 'end') setAll((prev) => trimAtStop(prev, stopBeat + offsetRef.current));
     endedRef.current = why === 'end';
     setPhase(why === 'pause' ? 'paused' : 'result');
   }
 
   // 결과가 나오면 저장(같은 연습은 같은 id로 덮어씀)
   useEffect(() => {
-    if (phase !== 'result' || !all.length) return;
+    if ((phase !== 'result' && phase !== 'paused') || !all.length) return;
     // D9 E6: 연습 평가 1회 완료(이어서 하기로 같은 연습을 다시 저장해도 한 번만, 점수는 보내지 않음)
     if (evalTracked.current !== sessionId.current) { evalTracked.current = sessionId.current; track('practice-eval-done'); }
     const s = toStoredSession({
       id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
       tuning: settings.tuning, judgments: all,
     });
-    const rec = songRecord(s, playedSec.current, rangeUsed.current, endedRef.current);
+    const rec = songRecord(s, playedSec.current, rangeUsed.current, endedRef.current && coversAllBeats(all, full.events));
     // 리텐션 1차 ⑥: 그 곡을 처음 끝까지 쳤으면 결과 맨 위에 한 번(같은 연습을 다시 저장해도 처음 판단 유지)
     if (finishFor.current !== sessionId.current && isFirstFinish(rec, history)) {
       finishFor.current = sessionId.current; setFirstFinish(true); track('song-complete-first');
     }
-    void onSave(rec).then(() => setSaved(true), () => setSaved(false));
-  }, [phase, all]);
+    void onSave(rec).then(() => { setSaved(true); setSaveFailed(false); }, () => { setSaved(false); setSaveFailed(true); });
+  }, [phase, all, saveTry]);
 
   // ---------- 준비 ----------
   // ---------- 튜닝 점검: 줄을 하나씩 지시하고 그 줄로 재기(QA r2 신3) ----------
@@ -583,6 +590,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           </ol>
           </details>
           {saved ? <p class="foot-note" data-testid="res-saved">연습 기록을 이 기기에 저장했습니다.</p> : null}
+          {saveFailed ? (
+            <Banner kind="bad" title="기록을 저장하지 못했습니다" testid="res-save-fail">
+              휴대폰 저장 공간을 확인한 뒤 다시 눌러 주세요. 이 화면을 나가면 이번 기록은 사라집니다.
+              <button type="button" class="btn primary small" data-testid="res-save-retry" onClick={() => setSaveTry((n) => n + 1)}>다시 저장</button>
+            </Banner>
+          ) : null}
           {saved ? resultExtra : null}
           {phase === 'result' ? (
             <ResultShare key={sessionId.current} input={{

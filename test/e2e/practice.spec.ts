@@ -223,7 +223,7 @@ test('8박 동안 소리가 없으면 자동 일시정지 → 그 마디부터 �
   await expect(page.getByTestId('resume')).toHaveText('5마디부터 이어서 하기');
   const bars = await page.getByTestId('res-bars').locator('button').evaluateAll((els) => els.map((e) => e.getAttribute('data-verdict')));
   expect(bars.slice(0, 4)).toEqual(['ok', 'bad', 'ok', 'bad']);
-  expect(bars[4]).toBe('bad');
+  expect(bars[4]).toBe('none'); // 소리가 끊긴 뒤의 박은 치지 않은 박이라 판정하지 않음(5마디부터 이어서)
 });
 
 test('화면이 숨겨지면 멈추고 결과 저장 / 화면 꺼짐 방지 미지원 안내', async ({ page }) => {
@@ -254,6 +254,8 @@ test('연습 중 받은 가져오기 링크는 미뤘다가 연습 화면을 떠
   await page.waitForTimeout(1000);
   await expect(page.getByTestId('practice-run')).toBeVisible(); // 연습 화면 그대로
   await expect(page.getByTestId('import-preview')).toHaveCount(0);
+  // 카운트인 중에 그만두면 준비 화면으로 가므로 첫 박을 지난 뒤 그만둔다
+  await expect.poll(async () => Number(await page.getByTestId('practice-run').getAttribute('data-beat')), { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
   await page.getByTestId('practice-stop').click();
   await expect(page.getByTestId('practice-result')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('import-preview')).toHaveCount(0); // 결과 화면도 연습 화면 안

@@ -144,7 +144,7 @@ export default defineConfig({
     privacyPage(),
     ocrAssets(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // 새 버전은 받아 두고 앱 안 안내의 [지금 바꾸기]로 바꾼다(src/ui/sw-update.ts)
       injectRegister: false, // registered manually in src/main.tsx
       includeAssets: ['icon-v3.svg', 'apple-touch-icon-v3.png', 'icon-192-v3.png', 'icon-512-v3.png', 'icon-1024-v3.png'],
       // 무료판 D3: manifest 값은 src/pwa-manifest.ts(share_target 포함, 단위 시험으로 확인)
