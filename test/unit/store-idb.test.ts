@@ -179,18 +179,27 @@ describe('settings: legacy localStorage migration and validation', () => {
   });
 });
 
-import { requestPersistOnce } from '../../src/store/index.ts';
+import { requestPersist, PERSIST_RETRY_MS } from '../../src/store/index.ts';
 describe('navigator.storage.persist()', () => {
-  it('asks once, records the answer, does not ask again after denial', async () => {
+  it('거절되면 간격을 두고 다시 요청하고, 결과를 기록한다', async () => {
     const store = createMemoryStore();
-    let calls = 0;
-    const nav = { storage: { persisted: async () => false, persist: async () => { calls++; return false; } } } as unknown as Navigator;
-    expect(await requestPersistOnce(store, nav)).toBe('denied');
-    expect(await requestPersistOnce(store, nav)).toBe('denied');
+    let calls = 0, answer = false;
+    const nav = { storage: { persisted: async () => false, persist: async () => { calls++; return answer; } } } as unknown as Navigator;
+    const t = 1_800_000_000_000;
+    expect(await requestPersist(store, nav, { now: t })).toBe('denied');
+    expect(await requestPersist(store, nav, { now: t + PERSIST_RETRY_MS.browser - 1 })).toBe('denied');
     expect(calls).toBe(1);
     expect(await store.getSetting('persist')).toBe('denied');
-    const nav2 = { storage: { persisted: async () => false, persist: async () => true } } as unknown as Navigator;
-    expect(await requestPersistOnce(createMemoryStore(), nav2)).toBe('granted');
-    expect(await requestPersistOnce(createMemoryStore(), {} as Navigator)).toBe('unsupported');
+    // 홈 화면 앱이면 더 일찍 다시 요청
+    answer = true;
+    expect(await requestPersist(store, nav, { now: t + PERSIST_RETRY_MS.standalone, standalone: true })).toBe('granted');
+    expect(calls).toBe(2);
+    expect(await requestPersist(createMemoryStore(), {} as Navigator)).toBe('unsupported');
+  });
+  it('요청 시각이 없는 예전 거절 기록은 바로 다시 요청한다', async () => {
+    const store = createMemoryStore();
+    await store.setSetting('persist', 'denied');
+    const nav = { storage: { persisted: async () => false, persist: async () => true } } as unknown as Navigator;
+    expect(await requestPersist(store, nav)).toBe('granted');
   });
 });

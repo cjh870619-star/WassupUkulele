@@ -14,10 +14,12 @@ const P: Record<string, { name: string; cells: string; ts: string }> = {
 export function strumPattern(id: string, timeSig: string): { name: string; cells: StrumCell[] } {
   const hit = P[id];
   const p = (hit && hit.ts === timeSig ? hit : undefined) ?? (timeSig === '3/4' ? P.waltz34! : timeSig === '6/8' ? P.six8! : P.basic44!);
-  const beats = p.cells.length / 2;
+  // 6/8은 8분음표가 한 박(반주 patterns.ts와 같은 기준) → 칸마다 1~6. 나머지는 두 칸이 한 박
+  const perBeat = p.ts === '6/8' ? 1 : 2;
+  const beats = p.cells.length / perBeat;
   const cells = [...p.cells].map((c, i) => ({
     dir: c === 'D' ? ('D' as const) : c === 'U' ? ('U' as const) : null,
-    label: i % 2 === 0 ? String(i / 2 + 1) : '&',
+    label: i % perBeat === 0 ? String(i / perBeat + 1) : '&',
   }));
   return { name: `${p.name} (${beats}박)`, cells };
 }

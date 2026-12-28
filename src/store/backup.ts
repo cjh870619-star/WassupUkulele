@@ -26,7 +26,10 @@ export interface Backup {
   settings: Record<string, unknown>;
   /** 곡 받기 곡은 내용 대신 ID만 되살린다(앱 안 파일에서 다시 받음, 파일을 고쳐 가짜 곡을 넣지 못하게) */
   catalogIds?: string[];
+  /** 곡 받기 곡에서 사용자가 바꾼 것(보기 설정·제목)만 되살린다 */
+  catalogEdits?: Record<string, CatalogEdit>;
 }
+export interface CatalogEdit { title: string; view?: Song['view'] }
 
 /** 되살릴 때 앱이 알아야 하는 것: 기본곡·곡 받기 ID, 기본곡 보기 키 */
 export interface RestoreContext { builtinIds: ReadonlySet<string>; catalogIds: ReadonlySet<string>; viewKeys: ReadonlySet<string>; knownSongIds: ReadonlySet<string> }
@@ -98,19 +101,28 @@ export function parseBackup(text: string, ctx?: Pick<RestoreContext, 'builtinIds
   // 곡 받기 곡(catalog-…)은 ID만, 기본곡 ID와 겹치는 곡은 버림
   const isCatalog = (id: string) => (ctx ? ctx.catalogIds.has(id) : id.startsWith('catalog-'));
   const catalogIds = [...new Set(valid.filter((s) => isCatalog(s.id)).map((s) => s.id))];
+  const catalogEdits: Record<string, CatalogEdit> = {};
+  for (const s of valid) if (isCatalog(s.id)) catalogEdits[s.id] = { title: s.title.trim().slice(0, 300), view: cleanView(s.view) };
   const songs = valid.filter((s) => !s.id.startsWith('catalog-') && !ctx?.builtinIds.has(s.id)).map(cleanSong);
   const sessions = rawSessions.filter(validSession);
   const settings: Record<string, unknown> = {};
   if (isObj(o.settings)) for (const [k, v] of Object.entries(o.settings)) if (backupSettingKey(k)) settings[k] = v;
   const skipped = rawSongs.filter((s) => !validSong(s)).length + (rawSessions.length - sessions.length);
-  return { ok: true, backup: { format: BACKUP_FORMAT, v: 1, exportedAt: num(o.exportedAt) ? (o.exportedAt as number) : 0, songs, sessions, settings, catalogIds }, skipped };
+  return { ok: true, backup: { format: BACKUP_FORMAT, v: 1, exportedAt: num(o.exportedAt) ? (o.exportedAt as number) : 0, songs, sessions, settings, catalogIds, catalogEdits }, skipped };
+}
+
+/** 앱 안 파일에서 다시 받은 곡 받기 곡에 파일의 제목·보기 설정을 입힌다(악보·권리 표시는 앱 것 그대로) */
+export async function restoreCatalogEdit(store: Pick<Store, 'getSong' | 'putSong'>, id: string, edit: CatalogEdit | undefined): Promise<void> {
+  const s = edit ? await store.getSong(id) : undefined;
+  if (!s || !edit) return;
+  await store.putSong({ ...s, title: edit.title || s.title, view: edit.view ?? s.view });
 }
 
 export const PARSE_FAIL_TEXT: Record<'too-big' | 'not-json' | 'not-backup' | 'newer', string> = {
   'too-big': '파일이 너무 큽니다. 이 앱에서 내보낸 기록 파일인지 확인하세요.',
   'not-json': '기록 파일을 읽지 못했습니다. 이 앱에서 내보낸 .json 파일을 고르세요.',
   'not-backup': '이 앱의 기록 파일이 아닙니다.',
-  newer: '더 새 버전 앱에서 만든 파일입니다. 앱을 새로 고친 뒤 다시 해 보세요.',
+  newer: '더 새 버전 앱에서 만든 파일입니다. 앱을 완전히 닫았다가 다시 연 뒤 해 보세요.',
 };
 
 export interface RestoreResult { songs: number; sessions: number; newSessions: number; catalogIds: string[] }

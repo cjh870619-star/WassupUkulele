@@ -219,6 +219,22 @@ export function sectionLabel(line: string): string | null {
   return null;
 }
 
+/** 코드 없음·쉼·반복 기호: 구간 이름이 아니다 */
+const REST_MARK = /^(n\.?\s*c\.?|n\/c|x|%|-+|\/|\||\*.*)$/i;
+
+/**
+ * ChordPro 대괄호 안 글이 구간 이름인지. 앱이 모르는 코드(Cmaj9·G13)와 쉼 표시(N.C.)는 구간으로 보지 않는다.
+ * @param withRest 같은 줄에 다른 글이 이어지면 잘 알려진 구간 이름만 인정한다
+ */
+export function isBracketSection(name: string, withRest = false): boolean {
+  const t = name.trim();
+  if (!t || isChordToken(t) || REST_MARK.test(t)) return false;
+  if (SECTION_LABEL.test(t)) return true;
+  if (withRest) return false;
+  // A~G로 시작하면 영어 낱말(Coda, Break, Chorus x2)일 때만. 나머지는 코드일 수 없다
+  return /^[A-Ga-g]/.test(t) ? /^[A-Za-z][a-z]{3,}(?:[\s:-].*)?$/.test(t) : /^\p{L}/u.test(t);
+}
+
 /** 한 줄 최대 글자 수. 넘는 줄은 이 길이 안에서 공백 기준으로 나눈다 */
 export const MAX_LINE_CHARS = 2000;
 

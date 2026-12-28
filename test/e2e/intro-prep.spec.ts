@@ -57,6 +57,13 @@ test('연습 시작 전 3초 준비: 숫자·첫 코드·안내, 취소하면 �
   const n = await page.getByTestId('p-next').boundingBox();
   expect(k!.y).toBeLessThan(n!.y);
   expect(k!.y + k!.height).toBeLessThan(844);
+  // 카운트인 중 그만: 친 것이 없으므로 결과 없이 준비 화면으로
+  await page.getByTestId('practice-stop').click();
+  await expect(page.getByTestId('practice-setup')).toBeVisible();
+  await page.getByTestId('practice-go').click();
+  await expect(page.getByTestId('practice-run')).toBeVisible({ timeout: 8000 });
+  // 카운트인 중에 그만두면 준비 화면으로 가므로 첫 박을 지난 뒤 그만둔다
+  await expect.poll(async () => Number(await page.getByTestId('practice-run').getAttribute('data-beat')), { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
   await page.getByTestId('practice-stop').click();
   await expect(page.getByTestId('practice-result')).toBeVisible();
 

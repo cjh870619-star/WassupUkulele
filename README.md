@@ -59,7 +59,7 @@ npm install
    저장소 → Settings → Pages → Build and deployment에서 Source를 **Deploy from a branch**, Branch를 `gh-pages` / `/(root)`로 저장합니다.
 4. 1~2분 뒤 `https://<내 아이디>.github.io/uke/` 가 열립니다(Settings → Pages 맨 위에 주소가 보임). 앱은 상대 경로(`base: './'`)로 빌드되어 하위 경로에서도 동작합니다.
 5. 아이폰 사파리로 그 주소를 엽니다. 처음 '튜너 시작'을 누르면 마이크 허용을 묻습니다. 홈 화면 앱으로 쓰려면 공유 → '홈 화면에 추가'.
-6. 고친 뒤 다시 올릴 때는 2~3을 반복합니다. 서비스 워커가 새 버전을 받으면 다음 실행 때 바뀝니다.
+6. 고친 뒤 다시 올릴 때는 2~3을 반복합니다. 서비스 워커가 새 버전을 받으면 앱에 '새 버전이 있습니다' 안내가 뜨고, [지금 바꾸기]를 누르거나 앱을 완전히 닫았다 열면 바뀝니다(새로고침만으로는 바뀌지 않음).
 
 Firebase Hosting을 쓰면 `firebase init hosting`(공개 폴더 `dist`, 단일 페이지 앱 '아니요') → `firebase deploy`. 어느 쪽이든 앱 주소가 정해지면 단축어 코드의 `APP_URL`을 그 주소로 바꿉니다(앱 안 [코드 복사]는 자동).
 

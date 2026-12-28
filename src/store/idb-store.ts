@@ -80,6 +80,7 @@ export async function openIdbStore(opts: { factory?: IDBFactory; name?: string }
     try {
       fn(tx);
     } catch (e) {
+      p.catch(() => undefined); // 아래에서 원래 오류를 던지므로 중단 오류는 따로 알리지 않는다
       tx.abort();
       throw toStoreError(e);
     }
