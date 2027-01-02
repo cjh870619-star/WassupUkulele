@@ -29,7 +29,10 @@ export interface StrumPattern {
 }
 
 export const TEMPO_MIN = 40;
-export const TEMPO_MAX = 200;
+/** 곡 받기 곡의 가장 빠른 빠르기(푸니쿨리 푸니쿨라 240)까지 */
+export const TEMPO_MAX = 240;
+/** 줄 간격이 더 좁아지지 않는 빠르기 */
+const SPREAD_BPM_MAX = 200;
 export const TEMPO_STEP = 5;
 /** 업 스트로크 감쇠(dB) */
 export const UP_GAIN_DB = -3;
@@ -78,8 +81,8 @@ export function getPattern(id: string | undefined, ts: TimeSig): StrumPattern {
 
 /** 스트로크 줄 간격(ms): 40 BPM 20ms → 200 BPM 8ms 선형(템포가 빠를수록 촘촘) */
 export function strokeSpreadMs(bpm: number): number {
-  const b = Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, bpm));
-  return 20 - ((b - TEMPO_MIN) * 12) / (TEMPO_MAX - TEMPO_MIN);
+  const b = Math.min(SPREAD_BPM_MAX, Math.max(TEMPO_MIN, bpm));
+  return 20 - ((b - TEMPO_MIN) * 12) / (SPREAD_BPM_MAX - TEMPO_MIN);
 }
 
 export function clampTempo(bpm: number): number {

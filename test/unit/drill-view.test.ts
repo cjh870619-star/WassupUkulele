@@ -51,6 +51,12 @@ describe('결과 화면', () => {
     expect(render({}).querySelector('[data-testid="drill-res-doubt"]')).toBeNull();
   });
 
+  it('처음부터 소리가 없어 멈추면 마이크 안내(1. 2. 점검)', () => {
+    const d = doc(h(DrillResult, { plan, all: [], saved: 'no', played: 0, silent: true, calId: 'c', onBack: noop, onSetup: noop, onAgain: noop }));
+    expect(d.querySelector('[data-testid="drill-silent"]')!.textContent).toContain('마이크 권한');
+    expect(d.querySelector('[data-testid="drill-res-weak-none"]')!.textContent).toBe('판정한 박이 없습니다.');
+  });
+
   it('자주 안 울린 줄: 큰 숫자(안 울림)와 코드별 숫자가 같은 기준, 약한 판정은 따로', () => {
     const d = render({
       0: { strings: ['ok', 'muted', 'ok', 'ok'] }, 1: { strings: ['ok', 'muted', 'ok', 'ok'] },

@@ -47,6 +47,9 @@ describe('practiceFeedback', () => {
   });
   it('판정이 없으면 안내만', () => {
     expect(practiceFeedback([]).headline).toBe('판정할 박이 없었습니다.');
+    const silent = practiceFeedback([], { noSound: true });
+    expect(silent.headline).toBe('소리를 듣지 못했습니다.');
+    expect(silent.points.join(' ')).toMatch(/마이크 권한/);
   });
 });
 

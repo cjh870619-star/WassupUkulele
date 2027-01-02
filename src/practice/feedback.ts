@@ -26,14 +26,23 @@ const josa = (word: string, withBatchim: string, without: string) => {
   return /[79⁷⁹]$/.test(word) ? withBatchim : without;
 };
 
+/** 소리를 못 들었을 때 확인할 것(곡 연습·코드 전환 연습 공용) */
+export const QUIET_POINTS = [
+  '휴대폰을 악기 가까이(30~50cm) 두고, 박마다 조금 세게 쳐 보세요.',
+  '마이크 권한이 꺼져 있지 않은지, 이어폰 마이크가 연결돼 있지 않은지 확인하세요.',
+] as const;
+
 export function practiceFeedback(list: readonly Judgment[], opts: {
   display?: (chord: string) => string; timingOnly?: boolean;
   previous?: { chordMatchRate: number; timingOkRate: number };
   /** 리텐션 1차 ③: 내려갔을 때 대신 보일 '몇 번째·가장 좋았던 기록'(song-history.ts songRecordOf) */
   record?: { nth: number; best: { label: string; pct: number; date: string } | null };
+  /** 처음부터 소리가 없어 자동으로 멈춤(남은 박 0): 마이크 안내를 보인다 */
+  noSound?: boolean;
 } = {}): PracticeFeedback {
   const show = opts.display ?? ((c: string) => c);
   const n = list.length;
+  if (!n && opts.noSound) return { tone: 'quiet', headline: '소리를 듣지 못했습니다.', points: [...QUIET_POINTS] };
   if (!n) return { tone: 'quiet', headline: '판정할 박이 없었습니다.', points: ['클릭 4번이 끝난 뒤 박마다 아래로 한 번 쳐 보세요.'] };
   const s = summarizeJudgments([...list]);
   const cr = opts.timingOnly ? null : s.chord.rate;
@@ -58,8 +67,7 @@ export function practiceFeedback(list: readonly Judgment[], opts: {
 
   const points: string[] = [];
   if (tone === 'quiet') {
-    points.push('휴대폰을 악기 가까이(30~50cm) 두고, 박마다 조금 세게 쳐 보세요.');
-    points.push("마이크 권한이 꺼져 있지 않은지, 이어폰 마이크가 연결돼 있지 않은지 확인하세요.");
+    points.push(...QUIET_POINTS);
     return { tone, headline, points };
   }
 

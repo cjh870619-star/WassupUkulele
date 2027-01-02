@@ -22,6 +22,8 @@ export const STAGES: readonly Stage[] = [
 export const BARRE_CHORDS: ReadonlySet<string> = new Set(STAGES[4]!.newChords);
 /** 연습 기록의 코드 일치율이 이 값 이상이면 그 곡의 코드를 익힌 것으로 본다 */
 export const LEARN_MATCH_MIN = 0.7;
+/** 그 코드를 맞게 친 박이 모두 합해 이만큼은 되어야 익힘(4/4 한 마디). 몇 박만 치고 멈춘 기록으로 익힘이 되지 않게 */
+export const LEARN_BEATS_MIN = 4;
 
 const CUM: ReadonlyArray<ReadonlySet<string>> = STAGES.map((_, i) => new Set(STAGES.slice(0, i + 1).flatMap((s) => s.newChords)));
 
@@ -113,7 +115,7 @@ export interface Recommendation {
 
 export interface LearnState {
   path: LearnPath;
-  /** 익힌 코드 K = known ∪ 일치율 0.7 이상 기록이 있는 곡의 코드 ∪ extraPlayed 곡의 코드 */
+  /** 익힌 코드 K = known ∪ 배우기 길 곡에서 실제로 쳐서 익힌 코드(한 기록 안 일치율 0.7 이상, 그런 기록의 맞은 박 합 4박 이상) ∪ extraPlayed 곡의 코드 */
   knownSet: Set<string>;
   /** 연습한 곡 = 연습 기록(drill 제외)이 있는 곡 ∪ extraPlayed */
   played: Set<string>;
@@ -139,15 +141,28 @@ export function learnState(input: LearnInput): LearnState {
   // 6차 재작업(검토 중2, PM 결정 2): extraPlayed(안내에서 친 곡)의 코드도 익힌 코드로 본다. 이 계산에서만 쓰고 known(할 줄 아는 코드 설정값)은 바꾸지 않음
   for (const id of input.extraPlayed) for (const k of byId.get(id)?.keys ?? []) if (!k.startsWith('?')) knownSet.add(k);
   const lastAt = new Map<string, number>();
+  const goodBeats = new Map<string, number>();
   for (const s of songSessions(input.sessions)) {
     played.add(s.songId);
     const t = Number(s.startedAt) || 0;
     lastAt.set(s.songId, Math.max(lastAt.get(s.songId) ?? -Infinity, t));
-    const rate = s.summary?.chordMatchRate;
-    if (typeof rate === 'number' && rate >= LEARN_MATCH_MIN) {
-      for (const k of byId.get(s.songId)?.keys ?? []) if (!k.startsWith('?')) knownSet.add(k);
+    if (!byId.has(s.songId)) continue;
+    // 곡 전체가 아니라 실제로 친 코드만, 코드마다 따로 본다('불확실'은 세지 않음)
+    const per = new Map<string, { hit: number; miss: number }>();
+    for (const e of s.events ?? []) {
+      if (e.chord !== 'match' && e.chord !== 'mismatch') continue;
+      const k = chordKey(e.expected);
+      if (!k) continue;
+      const c = per.get(k) ?? { hit: 0, miss: 0 };
+      if (e.chord === 'match') c.hit++; else c.miss++;
+      per.set(k, c);
+    }
+    for (const [k, c] of per) if (c.hit / (c.hit + c.miss) >= LEARN_MATCH_MIN) {
+      // 곡을 끝까지 친 기록이면 그 곡에 4박이 안 나오는 코드도 익힘으로 본다
+      goodBeats.set(k, (goodBeats.get(k) ?? 0) + (s.completed ? Math.max(c.hit, LEARN_BEATS_MIN) : c.hit));
     }
   }
+  for (const [k, n] of goodBeats) if (n >= LEARN_BEATS_MIN) knownSet.add(k);
   const firstOpen = STAGES.find((st) => !st.newChords.every((c) => knownSet.has(c)));
   return { path, knownSet, played, lastAt, current: firstOpen?.n ?? 5, allDone: !firstOpen };
 }

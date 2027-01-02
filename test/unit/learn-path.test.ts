@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { builtinToSong, loadBuiltinSources } from '../../src/ui/builtin.ts';
-import { buildBook } from '../../src/ui/songbook.ts';
+import { buildBook, songChordNames } from '../../src/ui/songbook.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 import {
   BARRE_CHORDS, LEARN_MATCH_MIN, STAGES, buildPath, cumulativeChords, learnState, reasonText, recommend, stageOf,
@@ -19,10 +19,18 @@ const EXPECTED = JSON.parse(readFileSync(fileURLToPath(new URL('../fixtures/lear
   songs: { id: string; stage: number; role: 'song' | 'support'; order: number }[];
 };
 
+/** 그 곡의 코드마다 100박씩, 일치율 rate로 친 판정 */
+const played = (songId: string, rate: number): PracticeSession['events'] => {
+  const s = BUILTIN.find((b) => b.id === songId)!;
+  return songChordNames(s.chordpro).flatMap((expected) => Array.from({ length: 100 }, (_, beat) => ({
+    bar: 0, beat, expected, chord: beat < Math.round(rate * 100) ? 'match' as const : 'mismatch' as const, chordScore: 1,
+    strings: [], stringConf: [], onsetOffsetMs: 0, timing: 'ok' as const,
+  })));
+};
 let seq = 0;
 function sess(songId: string, rate: number, startedAt: number, kind?: 'song' | 'drill' | 'play'): PracticeSession {
   const s: PracticeSession = {
-    id: `s${++seq}`, songId, startedAt, bpm: 80, calibrationId: 'c', tuning: 'standard', events: [],
+    id: `s${++seq}`, songId, startedAt, bpm: 80, calibrationId: 'c', tuning: 'standard', events: played(songId, rate),
     summary: { chordMatchRate: rate, timingOkRate: 1, mutedByString: [0, 0, 0, 0] },
   };
   if (kind) s.kind = kind;
@@ -130,6 +138,20 @@ describe('추천 입력별 변화', () => {
     expect(LEARN_MATCH_MIN).toBe(0.7);
     expect(recommend(input(['C', 'G7'], [sess('builtin-twinkle', 0.7, 1)])).songId).toBe('pd-auld-lang-syne');
     expect(recommend(input(['C', 'G7'], [sess('builtin-twinkle', 0.69, 1)])).songId).toBe('pd-frere-jacques');
+  });
+  it('몇 박만 친 기록: 친 코드도 4박부터, 안 친 코드는 익힘이 아님(1. 2. 점검)', () => {
+    const cut = (n: number, id = 'builtin-arirang') => { const s = sess(id, 1, 1); return { ...s, events: s.events.filter((e) => e.expected === 'C').slice(0, n) }; };
+    expect([...learnState(input([], [cut(2)])).knownSet]).toEqual([]);
+    expect([...learnState(input([], [cut(4)])).knownSet]).toEqual(['C']);
+    // 끝까지 친 기록이면 그 곡에 몇 박 안 나오는 코드도 익힘
+    expect([...learnState(input([], [{ ...cut(2), completed: true }])).knownSet]).toEqual(['C']);
+    // 같은 곡을 짧게 여러 번 쳐도 합쳐서 센다
+    expect([...learnState(input([], [cut(2), cut(2)])).knownSet]).toEqual(['C']);
+  });
+  it('코드마다 따로 봄: 틀린 코드와 불확실만 있는 코드는 익힘이 아님', () => {
+    const s = sess('builtin-twinkle', 1, 1);
+    const events = s.events.map((e) => (e.expected === 'F' ? { ...e, chord: 'mismatch' as const } : e.expected === 'G7' ? { ...e, chord: 'uncertain' as const } : e));
+    expect([...learnState(input([], [{ ...s, events }])).knownSet]).toEqual(['C']);
   });
   it('drill 기록은 무시(코드·연습한 곡 모두)', () => {
     const r = recommend(input(['C', 'G7'], [sess('pd-frere-jacques', 1, 1, 'drill'), sess('builtin-twinkle', 1, 2, 'drill')]));

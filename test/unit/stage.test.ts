@@ -1,7 +1,7 @@
 // 리텐션 1차 ⑦: 공연 일정(대표 의견 12. 19.)
 import { describe, it, expect } from 'vitest';
 import { fixedOffsetClock } from '../../src/ui/history-model.ts';
-import { dateLabel, isDate, leftText, normalizeStages, practicedThisWeek, prepDays, stageCard, upsertStage, STAGE_MAX, type StageEvent } from '../../src/stage/stage.ts';
+import { dateDay, dateLabel, isDate, leftText, normalizeStages, practicedThisWeek, prepDays, stageCard, stagesFull, upsertStage, STAGE_MAX, type StageEvent } from '../../src/stage/stage.ts';
 import { buildLessonLink, decodeLesson, LESSON_HASH, normalizeLessons } from '../../src/lesson/lesson.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 
@@ -33,10 +33,16 @@ describe('저장값', () => {
     const raw = [ev('x', '2027-01-05'), { id: 'bad', title: 1 }, ev('y', '2026-12-31'), { ...ev('z', '2026-13-01') }];
     expect(normalizeStages(raw).map((e) => e.id)).toEqual(['x', 'y']);
     let list: StageEvent[] = [];
-    for (let i = 0; i < 12; i++) list = upsertStage(list, ev(`e${i}`, `2027-01-${String(10 + i).padStart(2, '0')}`));
+    for (let i = 0; i < 12; i++) list = upsertStage(list, ev(`e${i}`, `2027-01-${String(10 + i).padStart(2, '0')}`), dateDay('2027-02-01'));
     expect(list).toHaveLength(STAGE_MAX);
+    // 남은 일정만으로 가득 차면 새 일정을 넣지 않고, 있던 일정도 버리지 않음. 고치기는 됨
+    const today = dateDay('2027-01-01');
+    expect(stagesFull(list, today)).toBe(true);
+    expect(upsertStage(list, ev('near', '2027-01-05'), today)).toEqual(list);
+    expect(upsertStage(list, { ...list[3]!, title: '바꿈' }, today).find((e) => e.id === list[3]!.id)!.title).toBe('바꿈');
+    expect(stagesFull(list, dateDay('2027-01-13'))).toBe(false);
     expect(list[0]!.id).toBe('e2'); // 가장 이른 것부터 버림
-    expect(upsertStage([ev('b', '2027-01-02'), ev('a', '2026-12-25')], ev('c', '2026-12-30')).map((e) => e.id)).toEqual(['a', 'c', 'b']);
+    expect(upsertStage([ev('b', '2027-01-02'), ev('a', '2026-12-25')], ev('c', '2026-12-30'), dateDay('2026-12-20')).map((e) => e.id)).toEqual(['a', 'c', 'b']);
   });
 });
 

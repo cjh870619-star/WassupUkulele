@@ -132,11 +132,12 @@ describe('템포 변경은 다음 박부터', () => {
     expect(before.notes[1].time - before.notes[0].time).toBeCloseTo(strokeSpreadMs(120) / 1000, 9);
     expect(after.notes[1].time - after.notes[0].time).toBeCloseTo(strokeSpreadMs(180) / 1000, 9);
   });
-  it('여러 번 바꿔도 마지막 값만 다음 박에 적용, 40~200 밖은 잘림', () => {
+  it('여러 번 바꿔도 마지막 값만 다음 박에 적용, 40~240 밖은 잘림', () => {
     const arr = buildArrangement(longSong(10, 4), { timeSig: '4/4' });
     const st = createScheduler({ arrangement: arr, bpm: 100, startTime: 0, patternId: 'down44', tuning: 'standard' });
     scheduleWindow(st, 0, HORIZON);
     setTempo(st, 300);
+    expect(st.bpm).toBe(240);
     const c = setTempo(st, 20);
     expect(st.bpm).toBe(40);
     expect(c.tick).toBe(PPQ);

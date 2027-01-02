@@ -15,7 +15,7 @@ export const BACKUP_MAX_BYTES = 20 * 1024 * 1024;
 
 export { GOAL_KEY } from '../practice/practice-goal.ts';
 import { GOAL_KEY } from '../practice/practice-goal.ts';
-import { normalizeStages, STAGE_KEY, upsertStage } from '../stage/stage.ts';
+import { normalizeStages, STAGE_KEY, todayDay, upsertStage } from '../stage/stage.ts';
 
 export interface Backup {
   format: typeof BACKUP_FORMAT;
@@ -154,7 +154,7 @@ export async function restoreBackup(store: Store, b: Backup, ctx?: RestoreContex
     } else if (k === STAGE_KEY) {
       // 리텐션 1차 ⑦: 공연 일정은 합친다(같은 id는 이 기기 것을 둠)
       let list = normalizeStages(await store.getSetting(k));
-      for (const e of normalizeStages(v)) if (!list.some((x) => x.id === e.id)) list = upsertStage(list, e);
+      for (const e of normalizeStages(v)) if (!list.some((x) => x.id === e.id)) list = upsertStage(list, e, todayDay());
       await store.setSetting(k, list);
     } else if (k.startsWith('view:')) {
       const cv = cleanView(v);

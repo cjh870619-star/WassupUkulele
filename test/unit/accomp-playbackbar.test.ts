@@ -104,7 +104,7 @@ describe('PlaybackBar 접힘', () => {
 });
 
 describe('PlaybackBar 펼침', () => {
-  it('템포 스테퍼 5단위·슬라이더 40~200·패턴 선택·멜로디 스위치', async () => {
+  it('템포 스테퍼 5단위·슬라이더 40~240·패턴 선택·멜로디 스위치', async () => {
     const player = await mount();
     await act(async () => { byLabel('펼치기')!.click(); });
     expect(q('[data-testid=pb-sheet]')).not.toBeNull();
@@ -114,7 +114,7 @@ describe('PlaybackBar 펼침', () => {
     await act(async () => { byLabel('5 느리게')!.click(); byLabel('5 느리게')!.click(); });
     expect(player.getSnapshot().bpm).toBe(75);
     const slider = q('[data-testid=pb-slider]') as HTMLInputElement;
-    expect([slider.min, slider.max, slider.type]).toEqual(['40', '200', 'range']);
+    expect([slider.min, slider.max, slider.type]).toEqual(['40', '240', 'range']);
     await act(async () => { slider.value = '173'; slider.dispatchEvent(new Event('input', { bubbles: true })); });
     expect(player.getSnapshot().bpm).toBe(173);
     const radios = [...root.querySelectorAll('[data-testid=pb-patterns] [role=radio]')] as HTMLElement[];

@@ -32,7 +32,7 @@ export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
   async function receive(e: CatalogEntry) {
     setBusy(e.id);
     setFailed(null);
-    try { await onReceive(e); } catch (err) { setFailed({ title: e.title, text: (err as { userText?: string } | null)?.userText }); } finally { setBusy(null); }
+    try { await onReceive(e); } catch (err) { setFailed({ title: e.koTitle ?? e.title, text: (err as { userText?: string } | null)?.userText }); } finally { setBusy(null); }
   }
 
   return (
@@ -68,8 +68,8 @@ export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
               <li class="row cat-row" key={e.id} data-testid="catalog-row" data-id={e.id} data-received={has ? 'yes' : 'no'}>
                 <span class="key" aria-label={`키 ${e.key}`}><ChordText display={displayChord(e.key)} /></span>
                 <span class="grow">
-                  <span class="t">{e.title}</span>
-                  <span class="s cat-by">{[e.koTitle, e.artist].filter(Boolean).join(' · ')}</span>
+                  <span class="t">{e.koTitle ?? e.title}</span>
+                  <span class="s cat-by">{[e.koTitle ? e.title : '', e.artist].filter(Boolean).join(' · ')}</span>
                   <span class="s cat-meta"><span class="lv" data-level={level}><LevelBars level={level} />{LEVEL_LABEL[level]}</span>
                     <span class="sb-chords num">{`코드 ${e.chords.length}개 · ${e.timeSig}박자`}</span></span>
                 </span>
@@ -77,7 +77,7 @@ export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
                   <button type="button" class="btn ghost cat-btn" data-testid="catalog-open" onClick={() => onOpen(e)}>열기</button>
                 ) : (
                   <button type="button" class="btn cat-btn" data-testid="catalog-get" disabled={busy !== null} aria-busy={busy === e.id}
-                    aria-label={`${e.title} 받기`} onClick={() => void receive(e)}>{busy === e.id ? '받는 중' : '받기'}</button>
+                    aria-label={`${e.koTitle ?? e.title} 받기`} onClick={() => void receive(e)}>{busy === e.id ? '받는 중' : '받기'}</button>
                 )}
               </li>
             );

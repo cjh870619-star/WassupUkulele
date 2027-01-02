@@ -114,6 +114,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const evalTracked = useRef('');
   /** 리텐션 1차 ⑥: 마지막 멈춤이 '끝까지 감'인지, 첫 완주 알림을 띄운 연습 id */
   const endedRef = useRef(false);
+  const stopping = useRef<PracticeRunner | null>(null);
   const finishFor = useRef('');
   const [firstFinish, setFirstFinish] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -304,7 +305,9 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
 
   async function stop(why: 'end' | 'user' | 'pause' | 'hidden') {
     const r = runner.current;
-    if (!r) return;
+    // 마이크를 정리하는 동안 다시 불려도(두 번 누름 등) 처음 한 번만 처리한다
+    if (!r || stopping.current === r) return;
+    stopping.current = r;
     cancelAnimationFrame(raf.current);
     const stopBeat = why === 'end' ? Infinity : why === 'pause' && cutBeat.current !== null ? cutBeat.current : r.beatNow();
     playedSec.current += segmentPlayedSec({ stopBeat, totalBeats: seg.current.totalBeats, bpm: seg.current.bpm });
@@ -522,7 +525,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     const prev = rp ? undefined : previousOf(history, song.id, startedAt.current);
     const tOnly = timingOnlyAt(runBpm);
     const rec = songRecordOf(history, song.id, startedAt.current, tOnly);
-    const fb = practiceFeedback(all, { display: displayChord, timingOnly: tOnly, previous: comparableSummary(prev),
+    const fb = practiceFeedback(all, { display: displayChord, timingOnly: tOnly, noSound: phase === 'paused' && !all.length, previous: comparableSummary(prev),
       record: rp ? undefined : { nth: rec.nth, best: rec.best ? { label: rec.best.label, pct: rec.best.pct, date: shortDate(rec.best.at) } : null } });
     return (
       <div class="screen" data-testid="practice-result" data-saved={saved ? '1' : '0'} data-cal={calUsed.current}>
@@ -567,10 +570,15 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
                   {w.medium ? <small class="muted" style={w.count ? undefined : { marginLeft: 'auto' }}>{w.count ? `(+약한 판정 ${w.medium})` : `약한 판정 ${w.medium}번`}</small> : null}</div>
               ))}
             </div>
-          ) : <p class="foot-note" data-testid="res-weak-none">안 울린 줄이 없었습니다.</p>}
+          ) : <p class="foot-note" data-testid="res-weak-none">{all.length ? '안 울린 줄이 없었습니다.' : '판정한 박이 없습니다.'}</p>}
           {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
           <details class="res-more" data-testid="res-more">
-            <summary>마디별 자세히 보기<small>{(() => { const k = bars.filter((b, i) => b === 'bad' && !(rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1))).length; return k ? `다시 볼 마디 ${k}개` : '모든 마디 통과'; })()}</small></summary>
+            <summary>마디별 자세히 보기<small>{(() => {
+              const shown = bars.filter((_, i) => !(rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1)));
+              const k = shown.filter((b) => b === 'bad').length;
+              // 치지 않은 마디가 있으면 '모든 마디 통과'라고 하지 않는다
+              return k ? `다시 볼 마디 ${k}개` : !all.length ? '판정한 마디 없음' : shown.includes('none') ? '친 마디 통과' : '모든 마디 통과';
+            })()}</small></summary>
           <div class="h3">마디별 (누르면 그 마디부터 다시)</div>
           <div class="bar-cells num" data-testid="res-bars">
             {bars.map((b, i) => (rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1) ? null : (

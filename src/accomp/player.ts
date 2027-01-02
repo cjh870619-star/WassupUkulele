@@ -518,7 +518,7 @@ export class AccompPlayer {
     this.seekBar(cur + delta);
   }
 
-  /** 템포(40~200). 숫자는 즉시, 소리는 다음 박부터 */
+  /** 템포(40~240). 숫자는 즉시, 소리는 다음 박부터 */
   setTempo(bpm: number): void {
     this.bpm = clampTempo(bpm);
     if (this.sched) schedSetTempo(this.sched, this.bpm);
