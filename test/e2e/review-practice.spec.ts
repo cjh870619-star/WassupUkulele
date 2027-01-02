@@ -63,3 +63,25 @@ test('저장에 실패하면 실패라고 알리고, 다시 저장하면 기록�
   const [rec] = await sessions(page);
   expect(rec!.events.length).toBeLessThan(16);
 });
+
+test('처음부터 소리가 없으면 마이크 안내를 보이고 통과했다고 하지 않음(1. 2. 점검)', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+  });
+  await start(page);
+  await expect(page.getByTestId('auto-paused')).toBeVisible({ timeout: 45_000 });
+  const result = page.getByTestId('practice-result');
+  await expect(result).toContainText('소리를 듣지 못했습니다.');
+  await expect(result).toContainText('마이크 권한');
+  await expect(page.getByTestId('res-more').locator('summary')).toContainText('판정한 마디 없음');
+  await expect(result).not.toContainText('통과');
+  expect(await sessions(page)).toHaveLength(0);
+});
+
+test('[그만]이 한꺼번에 두 번 눌려도 친 데까지 저장(1. 2. 점검)', async ({ page }) => {
+  await start(page);
+  await expect(page.getByTestId('verdict-chord')).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId('practice-stop').evaluate((b: HTMLElement) => { b.click(); b.click(); });
+  await expect(page.getByTestId('res-saved')).toBeVisible();
+  expect(await sessions(page)).toHaveLength(1);
+});

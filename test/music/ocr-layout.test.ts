@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildSheet, chordsOfLine, cleanChord, isChordCandidate, mergeAt, type OcrLine } from '../../src/ocr/layout';
+import { buildSheet, chordsOfLine, cleanChord, isChordCandidate, looksLyric, mergeAt, type OcrLine } from '../../src/ocr/layout';
 import { importPayload } from '../../src/import';
 
 const fx = JSON.parse(readFileSync(join(__dirname, 'fixtures/ocr/lowres-screenshot.json'), 'utf8')) as { lines: OcrLine[]; reread: Record<string, OcrLine> };
@@ -61,5 +61,19 @@ describe('실제 인식 결과(저화질 캡처 흉내)', () => {
     const r = buildSheet(fx.lines, reread);
     const res = importPayload({ v: 1, url: '', title: r.title, text: r.text });
     expect(res.ok && res.format).toBe('chordpro');
+  });
+});
+
+describe('영어 가사 줄을 코드 줄로 보지 않음(1. 2. 점검)', () => {
+  const words = (t: string, y = 100) => { let x = 10; return line(t.split(' ').map((w) => { const r = word(w, x, y); x = r.bbox.x1 + 20; return r; })); };
+  it('흔한 낱말만 코드로 읽히는 줄은 가사', () => {
+    for (const t of ['Do a deer a female deer', 'Go tell a friend', 'I Am a happy man']) expect(looksLyric(words(t)), t).toBe(true);
+    for (const t of ['C G7', 'Am Dm G7 C', 'A A7 intro', 'Am', 'A D', 'Intro A Am', 'Verse Am', 'Am Coda', 'Am Cnaj A']) expect(looksLyric(words(t)), t).toBe(false);
+  });
+  it('가사가 남고 위 코드 줄과 합쳐짐', () => {
+    const r = buildSheet([words('C G7', 100), words('Go tell a friend', 130)]);
+    expect(r.chordLines).toBe(1);
+    expect(r.text.replace(/\[[^\]]*\]/g, '')).toBe('Go tell a friend');
+    expect(r.text).not.toContain('[Go]');
   });
 });

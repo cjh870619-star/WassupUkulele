@@ -4,7 +4,7 @@ import { h, type VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { JSDOM } from 'jsdom';
 import { builtinToSong, loadBuiltinSources } from '../../src/ui/builtin.ts';
-import { buildBook } from '../../src/ui/songbook.ts';
+import { buildBook, songChordNames } from '../../src/ui/songbook.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 import type { LearnInput, LearnModule } from '../../src/ui/learn/contract.ts';
 import * as mod from '../../src/ui/learn/index.ts';
@@ -17,8 +17,16 @@ const noop = () => undefined;
 const SOURCES = loadBuiltinSources();
 const BOOK = buildBook(SOURCES);
 const BUILTIN = SOURCES.map((b) => builtinToSong(b));
+/** 그 곡의 코드마다 100박씩, 일치율 rate로 친 판정 */
+const played = (songId: string, rate: number): PracticeSession['events'] => {
+  const s = BUILTIN.find((b) => b.id === songId)!;
+  return songChordNames(s.chordpro).flatMap((expected) => Array.from({ length: 100 }, (_, beat) => ({
+    bar: 0, beat, expected, chord: beat < Math.round(rate * 100) ? 'match' as const : 'mismatch' as const, chordScore: 1,
+    strings: [], stringConf: [], onsetOffsetMs: 0, timing: 'ok' as const,
+  })));
+};
 const sess = (songId: string, rate: number, startedAt = 1): PracticeSession => ({
-  id: `${songId}-${startedAt}`, songId, startedAt, bpm: 80, calibrationId: 'c', tuning: 'standard', events: [],
+  id: `${songId}-${startedAt}`, songId, startedAt, bpm: 80, calibrationId: 'c', tuning: 'standard', events: played(songId, rate),
   summary: { chordMatchRate: rate, timingOkRate: 1, mutedByString: [0, 0, 0, 0] },
 });
 const input = (known: string[], sessions: PracticeSession[] | null = [], extraPlayed: string[] = []): LearnInput =>

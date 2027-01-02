@@ -22,7 +22,7 @@ import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
 import { backupFileName, makeBackup, parseBackup, restoreBackup, restoreCatalogEdit, type Backup, type RestoreContext } from '../store/backup.ts';
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
-import { dateDay, normalizeStages, STAGE_KEY, stageIdForLesson, upsertStage, type StageEvent } from '../stage/stage.ts';
+import { dateDay, normalizeStages, STAGE_KEY, stageIdForLesson, todayDay, upsertStage, type StageEvent } from '../stage/stage.ts';
 import { StageCard, StageScreen } from './StageScreen.tsx';
 import { isReturnAfter7d, localClock, mondayOf, weekStreak } from './history-model.ts';
 import { useBackNavigation } from './nav-back.ts';
@@ -424,7 +424,7 @@ export function App() {
     const ev: StageEvent = { id, title: event.title, date: event.date, songIds: l.songIds, at: old?.at ?? Date.now(), lessonId: l.id,
       ...(old?.showLeft ? { showLeft: true } : {}), ...(same && old?.doneSeen ? { doneSeen: true } : {}),
       ...(old?.time ? { time: old.time } : {}), ...(old?.place ? { place: old.place } : {}) };
-    const next = upsertStage(cur, ev);
+    const next = upsertStage(cur, ev, todayDay());
     await st.setSetting(STAGE_KEY, next);
     setStages(next);
   }

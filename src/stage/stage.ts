@@ -81,8 +81,22 @@ export function normalizeStages(x: unknown): StageEvent[] {
   return out.slice(0, STAGE_MAX);
 }
 
-/** 같은 id면 바꾸고, 없으면 더한다. 날짜순(가까운 것 먼저), 최대 10건(가장 오래 지난 것부터 버림) */
-export function upsertStage(list: readonly StageEvent[], ev: StageEvent): StageEvent[] {
+/** 오늘의 dayNumber(기기 시간대) */
+export function todayDay(d: Date = new Date()): number {
+  return dayNumber(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
+/** 앞으로 남은 일정이 이미 가득 차 새 일정을 더 넣을 수 없음(today = dayNumber) */
+export function stagesFull(list: readonly StageEvent[], today: number): boolean {
+  return list.filter((e) => dateDay(e.date) >= today).length >= STAGE_MAX;
+}
+
+/**
+ * 같은 id면 바꾸고, 없으면 더한다. 날짜순(가까운 것 먼저), 최대 10건(가장 오래 지난 것부터 버림).
+ * 남은 일정만으로 가득 차 있으면 새 일정은 넣지 않는다(있던 일정도, 가까운 일정도 말없이 버리지 않게).
+ */
+export function upsertStage(list: readonly StageEvent[], ev: StageEvent, today: number): StageEvent[] {
+  if (!list.some((x) => x.id === ev.id) && stagesFull(list, today)) return [...list];
   const next = [...list.filter((x) => x.id !== ev.id), ev].sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
   while (next.length > STAGE_MAX) next.shift();
   return next;

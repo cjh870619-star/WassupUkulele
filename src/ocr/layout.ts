@@ -34,10 +34,28 @@ export function cleanChord(raw: string): string | null {
   return null;
 }
 
+/**
+ * 영어 가사 줄(예: 'Do a deer, a female deer'): 코드로 읽히는 것이 a·am·do·go처럼 흔한 낱말뿐이고, 네 글자 이상 영어 낱말이 그만큼 또는 더 많을 때.
+ * 'Intro A Am'처럼 구간 이름이 붙은 코드 줄은 가사가 아니다.
+ * 이런 줄을 코드 줄로 보면 가사가 사라지고 [Do]·[A] 같은 코드가 생긴다.
+ */
+export function looksLyric(line: OcrLine): boolean {
+  let words = 0, common = 0;
+  for (const w of line.words) {
+    const t = w.text.trim().replace(/^[^A-Za-z]+|[^A-Za-z0-9#♯♭]+$/g, '');
+    if (!t) continue;
+    if (/^(intro|verse|chorus|bridge|outro|coda|capo|fine|solo|refrain|interlude|ending|repeat|tempo|slow|fast)\d*$/i.test(t)) continue;
+    if (/^(a|am|do|go)$/i.test(t)) { common++; continue; }
+    if (cleanChord(t)) return false;
+    if (/^[A-Za-z]?[a-z]{3,}$/.test(t)) words++;
+  }
+  return words > 0 && words >= common;
+}
+
 /** 1차 인식 결과로 본 '코드 줄 후보'(다시 읽을 줄). 한글 2자 이하, 낱말 12개 이하, 알파벳이나 숫자가 있음 */
 export function isChordCandidate(line: OcrLine): boolean {
   const t = line.text.trim();
-  if (!t || hangulCount(t) > 2) return false;
+  if (!t || hangulCount(t) > 2 || looksLyric(line)) return false;
   if (line.words.length > 12) return false;
   return /[A-Ga-g0-9#]/.test(t);
 }
@@ -133,7 +151,7 @@ export function buildSheet(lines: OcrLine[], reread: Map<number, OcrLine> = new 
   const rows: Row[] = [];
   for (const { l, i } of order) {
     const r = reread.get(i);
-    const chords = r ? chordsOfLine(r) ?? chordsOfLine(l) : isChordCandidate(l) ? chordsOfLine(l) : null;
+    const chords = looksLyric(l) ? null : r ? chordsOfLine(r) ?? chordsOfLine(l) : isChordCandidate(l) ? chordsOfLine(l) : null;
     if (chords) { rows.push({ kind: 'chord', chords, line: l }); continue; }
     // 한글도 없고 코드도 아닌 줄 = 운지 그림·기호 잡음
     if (hangulCount(l.text) === 0 && !/[a-z]{3,}/i.test(l.text)) continue;

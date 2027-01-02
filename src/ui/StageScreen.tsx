@@ -10,7 +10,7 @@ import { DateField } from './DateField.tsx';
 import { localClock, type Clock } from './history-model.ts';
 import { track } from '../analytics/index.ts';
 import {
-  cleanStageTitle, dateDay, dateLabel, isDate, leftText, newStageId, practicedThisWeek, stageCard, upsertStage, type StageCardView,
+  cleanStageTitle, dateDay, dateLabel, isDate, leftText, newStageId, practicedThisWeek, stageCard, stagesFull, upsertStage, STAGE_MAX, type StageCardView,
   STAGE_PLACE_MAX, STAGE_SONGS_MAX, STAGE_TITLE_MAX, cleanStageText, type StageEvent,
 } from '../stage/stage.ts';
 import { shareText, type ShareResult } from '../practice/result-share.ts';
@@ -42,13 +42,16 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
   const [sharing, setSharing] = useState<StageEvent | null>(null);
   const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
 
-  if (mode.kind === 'edit') {
+  const today = ck.day(t);
+  const full = stagesFull(stages, today);
+
+  // 가득 찼으면 새 일정 화면을 열지 않고 목록에서 까닭을 알린다
+  if (mode.kind === 'edit' && (mode.id || !full)) {
     const cur = mode.id ? stages.find((x) => x.id === mode.id) : undefined;
     return <StageEditor ev={cur} songs={songs} onCancel={() => setMode({ kind: 'list' })}
-      onDone={(ev) => { onSave(upsertStage(stages, ev)); if (!cur) track('stage-set'); setMode({ kind: 'list' }); }} />;
+      onDone={(ev) => { onSave(upsertStage(stages, ev, today)); if (!cur) track('stage-set'); setMode({ kind: 'list' }); }} />;
   }
 
-  const today = ck.day(t);
   const upcoming = stages.filter((e) => dateDay(e.date) >= today);
   const past = stages.filter((e) => dateDay(e.date) < today).reverse();
   const card = (e: StageEvent, isPast: boolean) => {
@@ -79,7 +82,7 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
         <div class="stage-actions">
           {!isPast ? (
             <label class="stage-toggle"><input type="checkbox" data-testid="stage-showleft" checked={!!e.showLeft}
-              onChange={(x) => onSave(upsertStage(stages, { ...e, showLeft: (x.target as HTMLInputElement).checked || undefined }))} />남은 날 보기</label>
+              onChange={(x) => onSave(upsertStage(stages, { ...e, showLeft: (x.target as HTMLInputElement).checked || undefined }, today))} />남은 날 보기</label>
           ) : <span />}
           <button type="button" class="btn small" data-testid="stage-edit" onClick={() => setMode({ kind: 'edit', id: e.id })}>고치기</button>
           <button type="button" class="btn small ghost" data-testid="stage-delete" onClick={() => setDeleting(e)}>지우기</button>
@@ -97,7 +100,8 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
       </header>
       <div class="body">
         <p class="known-hint">발표회·봉사 공연·동호회 공연 날짜와 준비곡을 넣어 두면, 라이브러리 맨 위에 보이고 준비곡을 이번 주에 연습했는지 표시됩니다.</p>
-        <button type="button" class="btn primary l block" data-testid="stage-new" onClick={() => setMode({ kind: 'edit' })}>공연 일정 넣기</button>
+        <button type="button" class="btn primary l block" data-testid="stage-new" disabled={full} onClick={() => setMode({ kind: 'edit' })}>공연 일정 넣기</button>
+        {full ? <p class="foot-note" data-testid="stage-full">앞으로 있을 공연은 {STAGE_MAX}건까지 넣을 수 있습니다. 필요 없는 일정을 지우면 새로 넣을 수 있습니다.</p> : null}
         {stages.length === 0 ? <p class="empty-search" data-testid="stage-empty">아직 공연 일정이 없습니다.</p> : null}
         {upcoming.length ? <ul class="stage-list" data-testid="stage-upcoming">{upcoming.map((e) => card(e, false))}</ul> : null}
         {past.length ? (<><div class="group-label">지난 공연</div><ul class="stage-list" data-testid="stage-past">{past.map((e) => card(e, true))}</ul></>) : null}

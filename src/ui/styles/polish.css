@@ -85,8 +85,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .row .sub { display: block; margin-top: 2px; font-size: var(--fs-small); line-height: 1.45; color: var(--c-ink-2); }
 .row-main .chev { flex: none; width: 16px; height: 16px; color: var(--c-line-strong); }
 .cat-row .grow { overflow: hidden; }
-.cat-row .cat-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cat-row .cat-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cat-row .cat-by { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cat-row .cat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 4px; }
 .cat-row .cat-meta .lv { background: none; padding: 0; font-size: var(--fs-small); }
 .cat-row .cat-meta .sb-chords { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -269,3 +269,22 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 /* 12. 20. 대표 의견("라이브러리 위 남색이 너무 강하다"): 배우기 길 카드를 다른 카드와 같은 바탕으로 */
 .lp-card { --c-panel: var(--c-surface); --c-on-panel: var(--c-ink); --c-on-panel-2: var(--c-ink-2); --c-panel-line: var(--c-line); --c-p-accent: var(--c-accent); background: var(--c-surface); box-shadow: var(--card-edge, none); }
 .lp-card .lp-card-foot, .lp-card hr { border-color: var(--c-line); }
+
+/* 1. 2. 점검: 화면을 크게 확대해(폭 340px 이하) 단추가 화면 밖으로 나가지 않게 */
+.banner > div { min-width: 0; }
+@media (max-width: 340px) {
+  .appbar h1:not(.small) { font-size: var(--fs-title); }
+  .appbar > .btn.primary { padding: 0 12px; }
+  [data-testid="first-run-notice"] .ob-acts .btn { padding: 8px 10px; white-space: normal; }
+  .drill-pairs { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 290px) { .drill-pairs { grid-template-columns: repeat(2, 1fr); } }
+
+/* 1. 2. 점검: 가로로 눕힌 휴대폰 곡 화면 — 반주 막대와 [연습 시작]을 한 줄에 놓고 폭을 넓혀 악보 자리를 남긴다 */
+@media (orientation: landscape) and (max-height: 480px) {
+  [data-testid="song-screen"] { max-width: 760px; }
+  [data-testid="song-screen"] > .appbar { min-height: 48px; padding-top: 2px; padding-bottom: 2px; }
+  [data-testid="song-screen"]:has(> .accomp-slot) > .actions { width: 32%; margin-left: auto; padding: 8px var(--screen-pad) calc(8px + env(safe-area-inset-bottom)) 0; }
+  [data-testid="song-screen"]:has(> .accomp-slot) > .actions .btn { min-height: 60px; padding: 0 8px; }
+  [data-testid="song-screen"]:has(> .accomp-slot) > .accomp-slot { width: 68%; bottom: 0; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); margin-bottom: calc(-76px - env(safe-area-inset-bottom)); background: var(--c-bg); }
+}

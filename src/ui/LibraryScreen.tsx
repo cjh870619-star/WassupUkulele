@@ -15,6 +15,7 @@ import { filterByKnown, type KnownFilter } from './known-chords.ts';
 import { CATEGORIES, CATEGORY_LABEL, filterBook, LEVEL_LABEL, type BookInfo, type SongCategory, type SongLevel } from './songbook.ts';
 import './songbook.css';
 import { KeepParens } from './learn/parts.tsx';
+import { CATALOG, catalogSongId } from '../catalog/index.ts';
 
 /** 7차: 난이도 = 중립 막대 3칸(채운 칸 수) + 글자. 판정 색(맞음·높낮음·틀림)을 쓰지 않음(진단 3) */
 const LEVEL_BARS: Readonly<Record<SongLevel, number>> = { easy: 1, normal: 2, hard: 3 };
@@ -28,9 +29,12 @@ const CHORDS_SHOWN = 6;
 
 type Filter = 'all' | 'builtin' | 'import';
 
+/** 곡 받기에서 받은 곡의 우리말 제목(받기 화면에서 본 이름으로 찾고 알아보게) */
+const KO_TITLE: ReadonlyMap<string, string> = new Map(CATALOG.flatMap((e) => (e.koTitle ? [[catalogSongId(e.id), e.koTitle] as const] : [])));
+
 export function filterSongs(songs: Song[], q: string, f: Filter): Song[] {
   const needle = q.trim().toLowerCase();
-  return songs.filter((s) => (f === 'all' || s.origin.kind === f) && (!needle || s.title.toLowerCase().includes(needle)));
+  return songs.filter((s) => (f === 'all' || s.origin.kind === f) && (!needle || s.title.toLowerCase().includes(needle) || !!KO_TITLE.get(s.id)?.includes(needle)));
 }
 
 function keyOf(s: Song): string {
@@ -40,7 +44,7 @@ function keyOf(s: Song): string {
 function subOf(s: Song): string {
   if (s.origin.kind === 'builtin') return `${s.origin.license === 'public-domain' ? '저작권 만료곡' : s.origin.license === 'original' ? '창작곡' : '기본곡'}, ${s.meta.timeSig}박자, ${s.meta.bpm} BPM`;
   const src = s.origin.site === 'catalog' ? '곡 받기에서 받음' : s.origin.site === 'chordtool' ? '코드툴에서 가져옴' : s.origin.url ? '다른 사이트에서 가져옴' : '직접 붙여넣음';
-  return [s.artist, src].filter(Boolean).join(', ');
+  return [KO_TITLE.get(s.id), s.artist, src].filter(Boolean).join(', ');
 }
 
 export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory, todayText, onLessons, onTips, onStages }: {

@@ -10,6 +10,7 @@ import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
 import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { bestShape } from '../music/index.ts';
 import { PracticeRunner } from '../practice/runner.ts';
+import { QUIET_POINTS } from '../practice/feedback.ts';
 import { calibState, pickCalibration, toEval } from '../practice/calibration-pick.ts';
 import {
   DRILL_BEATS, DRILL_BPM, DRILL_PAIRS, DRILL_SECONDS, buildDrillPlan, drillChordOptions, drillStats, initialPair, playedSec,
@@ -365,7 +366,7 @@ export function DrillResult({ plan, all, saved, played, silent, calId, onBack, o
         <span class="muted">{displayChord(plan.chords[0])} ↔ {displayChord(plan.chords[1])}, {plan.bpm} BPM</span>
       </header>
       <div class="body">
-        {silent ? <Banner kind="info" icon="i-pause" title="8박 동안 소리가 없어 멈췄습니다" testid="drill-silent">그때까지의 결과입니다.</Banner> : null}
+        {silent ? <Banner kind="info" icon="i-pause" title="8박 동안 소리가 없어 멈췄습니다" testid="drill-silent">{all.length ? '그때까지의 결과입니다.' : QUIET_POINTS.join(' ')}</Banner> : null}
         <h1 class="song-title">전환 연습 결과</h1>
         <div class="metrics">
           <div class="metric"><div class="k">성공한 전환<small>바뀐 첫 박의 코드가 '맞음'인 전환</small></div>
@@ -399,7 +400,7 @@ export function DrillResult({ plan, all, saved, played, silent, calId, onBack, o
               );
             })}
           </div>
-        ) : <p class="foot-note" data-testid="drill-res-weak-none">안 울린 줄이 없었습니다.</p>}
+        ) : <p class="foot-note" data-testid="drill-res-weak-none">{all.length ? '안 울린 줄이 없었습니다.' : '판정한 박이 없습니다.'}</p>}
         {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
         {s.transitions.list.length ? (
           <>
